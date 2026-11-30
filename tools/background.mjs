@@ -1,0 +1,11 @@
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { openSync, mkdirSync } from 'node:fs';
+const [name,...args] = process.argv.slice(2);
+if (!/^[a-z0-9-]+$/.test(name || '') || !args.length) throw Error('Expected log name and Node script');
+mkdirSync('.local/logs',{recursive:true});
+const out = openSync(`.local/logs/${name}-launch.log`,'w');
+const err = openSync(`.local/logs/${name}-launch-error.log`,'w');
+const child = spawnSync('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-WindowStyle','Hidden','-ExecutionPolicy','Bypass','-File',resolve('tools/background.ps1'),name,process.execPath,...args],{stdio:['ignore',out,err],windowsHide:true});
+console.log(`Hidden launch ${name}: ${child.status === 0 ? 'started' : 'failed'}`);
+process.exit(child.status ?? 1);
