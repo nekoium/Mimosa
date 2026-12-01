@@ -29,7 +29,7 @@ class DeviceWorkflowTest {
         val context = instrumentation.targetContext
         val device = UiDevice.getInstance(instrumentation)
         assertEquals(PackageManager.PERMISSION_DENIED, context.packageManager.checkPermission("android.permission.INTERNET", context.packageName))
-        assertEquals("Vlog Subtitles",context.packageManager.getApplicationLabel(context.applicationInfo).toString())
+        assertEquals("Mimosa",context.packageManager.getApplicationLabel(context.applicationInfo).toString())
         val original = Projects.load(context) ?: error("Import and transcribe the real vlog before this test")
         assertTrue(original.segments.any { it.text.contains("MVP") && it.text.contains("available") })
         val clean = original.segments.first().original.replace("感觉非常的不是", "感觉非常的不适")
@@ -71,7 +71,7 @@ class DeviceWorkflowTest {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
             assertNotNull(device.wait(Until.findObject(By.desc("Transcript segment 1")), 15000))
             device.waitForIdle(1000)
-            assertTrue(device.hasObject(By.text("Subtitles")))
+            assertTrue(device.hasObject(By.text("Mimosa")))
             assertTrue(device.hasObject(By.text("Transcript")))
             assertTrue(device.hasObject(By.text("Change video")))
         }

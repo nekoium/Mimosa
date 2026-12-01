@@ -1,4 +1,18 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M30,30 L78,30 Q83,30 83,35 L83,73 Q83,78 78,78 L30,78 Q25,78 25,73 L25,35 Q25,30 30,30 Z" android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="3"/>
-    <path android:pathData="M49,39 L62,47 L49,55 Z M35,62 L73,62 L73,66 L35,66 Z M41,70 L67,70 L67,73 L41,73 Z" android:fillColor="#FFFFFF"/>
+    <!-- Source: assets/mimosa.svg (256 unit viewBox). Scaled by 0.29 so the mark stays inside the 66dp adaptive-icon safe circle (farthest point 32.4dp from center). -->
+    <group android:translateX="16.88" android:translateY="16.88" android:scaleX="0.29" android:scaleY="0.29">
+        <path android:fillColor="#EDAE1C" android:fillType="evenOdd" android:pathData="M128 108L145.5 38.4A18 18 0 1 0 110.5 38.4Z"/>
+        <path android:fillColor="#F6CA4C" android:fillType="evenOdd" android:pathData="M138 110.7L187.9 59.1A18 18 0 1 0 157.7 41.7Z"/>
+        <path android:fillColor="#EDAE1C" android:fillType="evenOdd" android:pathData="M145.3 118L214.3 98.3A18 18 0 1 0 196.9 68.1Z"/>
+        <path android:fillColor="#F6CA4C" android:fillType="evenOdd" android:pathData="M148 128L217.6 145.5A18 18 0 1 0 217.6 110.5Z"/>
+        <path android:fillColor="#EDAE1C" android:fillType="evenOdd" android:pathData="M145.3 138L196.9 187.9A18 18 0 1 0 214.3 157.7Z"/>
+        <path android:fillColor="#F6CA4C" android:fillType="evenOdd" android:pathData="M138 145.3L157.7 214.3A18 18 0 1 0 187.9 196.9Z"/>
+        <path android:fillColor="#EDAE1C" android:fillType="evenOdd" android:pathData="M128 148L110.5 217.6A18 18 0 1 0 145.5 217.6Z"/>
+        <path android:fillColor="#F6CA4C" android:fillType="evenOdd" android:pathData="M118 145.3L68.1 196.9A18 18 0 1 0 98.3 214.3Z"/>
+        <path android:fillColor="#EDAE1C" android:fillType="evenOdd" android:pathData="M110.7 138L41.7 157.7A18 18 0 1 0 59.1 187.9Z"/>
+        <path android:fillColor="#F6CA4C" android:fillType="evenOdd" android:pathData="M108 128L38.4 110.5A18 18 0 1 0 38.4 145.5Z"/>
+        <path android:fillColor="#EDAE1C" android:fillType="evenOdd" android:pathData="M110.7 118L59.1 68.1A18 18 0 1 0 41.7 98.3Z"/>
+        <path android:fillColor="#F6CA4C" android:fillType="evenOdd" android:pathData="M118 110.7L98.3 41.7A18 18 0 1 0 68.1 59.1Z"/>
+        <path android:fillColor="#B8740B" android:fillType="evenOdd" android:pathData="M100 128A28 28 0 1 0 156 128A28 28 0 1 0 100 128Z"/>
+    </group>
 </vector>

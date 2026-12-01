@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img">
+  <title>Mimosa</title>
+  <g>
+    <path fill="#fff" fill-rule="evenodd" d="M128 108L145.5 38.4A18 18 0 1 0 110.5 38.4Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M138 110.7L187.9 59.1A18 18 0 1 0 157.7 41.7Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M145.3 118L214.3 98.3A18 18 0 1 0 196.9 68.1Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M148 128L217.6 145.5A18 18 0 1 0 217.6 110.5Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M145.3 138L196.9 187.9A18 18 0 1 0 214.3 157.7Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M138 145.3L157.7 214.3A18 18 0 1 0 187.9 196.9Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M128 148L110.5 217.6A18 18 0 1 0 145.5 217.6Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M118 145.3L68.1 196.9A18 18 0 1 0 98.3 214.3Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M110.7 138L41.7 157.7A18 18 0 1 0 59.1 187.9Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M108 128L38.4 110.5A18 18 0 1 0 38.4 145.5Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M110.7 118L59.1 68.1A18 18 0 1 0 41.7 98.3Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M118 110.7L98.3 41.7A18 18 0 1 0 68.1 59.1Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M100 128A28 28 0 1 0 156 128A28 28 0 1 0 100 128Z"/>
+  </g>
+</svg>

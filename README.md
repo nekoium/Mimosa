@@ -1,5 +1,7 @@
 # Mimosa
 
+<img src="assets/mimosa.svg" alt="Mimosa" width="96" height="96">
+
 Turn a spoken vlog into one subtitled video on your Android phone. Import a recording, edit its transcript, preview the captions, and export an MP4.
 
 Mimosa transcribes locally with Qwen3-ASR 0.6B and renders video with Android Media3. Recordings, audio, and transcripts stay on your device. The app does not request Internet permission or use a remote transcription service. No account is required. Its interface is English; transcription preserves the original spoken language.
@@ -10,7 +12,7 @@ Mimosa transcribes locally with Qwen3-ASR 0.6B and renders video with Android Me
 2. Edit the transcript directly. Tap a timestamp to play that part of the recording.
 3. Select **Export video**, then **Open** or **Share**. You can edit again and export another version.
 
-Successful exports are below **100 MB (100,000,000 bytes)**. Output preserves aspect ratio and orientation, scales the short edge to at most **720p** without upscaling, and applies **1.5× audio gain**. Videos are saved to `Movies/VlogSubtitles`. Your original recording is preserved.
+Successful exports are below **100 MB (100,000,000 bytes)**. Output preserves aspect ratio and orientation, scales the short edge to at most **720p** without upscaling, and applies **1.5× audio gain**. Videos are saved to `Movies/Mimosa`. Your original recording is preserved.
 
 ## Install
 
@@ -34,7 +36,7 @@ Before the first transcription, download and install the model through ADB as de
 - Keep the app in the foreground while processing. Background completion is not guaranteed.
 - There is one active editable project. Imported recordings are copied into app storage; older import copies are not automatically removed.
 - Captions use Android system fonts and CJK fallback.
-- The Android application ID and package are `dev.nekoium.mimosa`. The current app label **Vlog Subtitles**, the editor title **Subtitles**, and the export folder come from the initial MVP. Their Mimosa rebranding is tracked in [project issues](https://github.com/nekoium/Mimosa/issues).
+- The Android application ID and package are `dev.nekoium.mimosa`. The initial MVP used the label **Vlog Subtitles**, package `app.vlog.subtitles`, and export folder `Movies/VlogSubtitles`. Earlier exports stay in that folder; a phone with the old app keeps it installed beside Mimosa.
 
 ## Project and support
 

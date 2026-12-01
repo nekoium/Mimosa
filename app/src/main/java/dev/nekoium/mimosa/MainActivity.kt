@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
         Surface(Modifier.fillMaxSize(), color = Paper) {
             Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
                 Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Subtitles", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text("Mimosa", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     if (project != null) {
                         TextButton(onClick = { player.pause(); focus.clearFocus(); picker.launch(arrayOf("video/*")) }, enabled = !busy) { Text("Change video") }
                         Button(onClick = { player.pause(); focus.clearFocus(); session.export() }, enabled = !busy && project.segments.isNotEmpty(), contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)) { Text("Export video") }

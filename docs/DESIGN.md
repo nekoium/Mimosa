@@ -62,7 +62,7 @@ The current application is a single-activity editor. These names describe observ
 | `Saved` | **Video saved** with system **Open** and **Share** actions; later text edits invalidate the previous export action. |
 | `Error` | A concise inline import, recognition, save, or export failure; retain recoverable source and transcript data. |
 
-Current import behavior calls `recognize()` inside `Session.importVideo()` after copying and saving the source. It therefore starts transcription automatically. A **Transcribe** fallback can appear for a project with no segments, but it is not the target confirmation gate. Built-in recording and interactive subtitle style controls do not exist yet. The installed app label remains **Vlog Subtitles**, the editor header remains **Subtitles**, and the export folder remain MVP names. The application ID, namespace, and Kotlin package are `dev.nekoium.mimosa`.
+Current import behavior calls `recognize()` inside `Session.importVideo()` after copying and saving the source. It therefore starts transcription automatically. A **Transcribe** fallback can appear for a project with no segments, but it is not the target confirmation gate. Built-in recording and interactive subtitle style controls do not exist yet. The app label and editor header are **Mimosa**, and exports go to `Movies/Mimosa`. The application ID, namespace, and Kotlin package are `dev.nekoium.mimosa`.
 
 ## Target experience flow
 
@@ -137,11 +137,12 @@ Validate preview/export parity with portrait, landscape, and rotated media; one-
 
 ### 5. Mimosa rebranding
 
-**Status: repository and documentation use Mimosa. The Android application ID, namespace, and package are `dev.nekoium.mimosa`; the visible label, title, icon, and export folder are pending.** Replace the visible **Vlog Subtitles** app label and **Subtitles** editor title with **Mimosa**. Update icon artwork, launcher and store metadata, and relevant output naming.
+**Status: implemented for the app.** The Android application ID, namespace, and package are `dev.nekoium.mimosa`. The app label and editor title are **Mimosa**, the launcher icon is the Pom-pom mark, and exports use `Movies/Mimosa`. Store metadata is not prepared. The initial MVP used the app label **Vlog Subtitles** and the editor title **Subtitles**.
 
-The application ID changed from `app.vlog.subtitles` to `dev.nekoium.mimosa`. Android treats this as a different app: a phone that has the old package installs both side by side, and the new app starts with no project, no model, and no access to the old app's private files. Old projects stay in the old app. The Qwen3-ASR model (987,015,347 bytes) must be installed again for the new ID with `tools/install-model.mjs`, and a source video must be imported again to continue a project. Exports already in `Movies/VlogSubtitles` remain in shared storage. Identifiers still to audit with the label change: the export folder `Movies/VlogSubtitles` and the Gradle `rootProject.name`.
+The icon is the gold Pom-pom mark (`#EDAE1C`, `#F6CA4C`, `#B8740B`) on the light `#F7F8FA` background. Standalone SVGs are in `assets/`: `mimosa.svg` (color), `mimosa-black.svg`, and `mimosa-white.svg`. The adaptive launcher foreground (`app/src/main/res/drawable/ic_launcher_foreground.xml`) scales the mark to fit the 66dp safe zone of the 108dp canvas. The editor title keeps 24sp semibold text in the 72dp toolbar.
 
-Documentation naming does not claim that the installed app has already changed its label or icon.
+The application ID changed from `app.vlog.subtitles` to `dev.nekoium.mimosa`. Android treats this as a different app: a phone that has the old package installs both side by side, and the new app starts with no project, no model, and no access to the old app's private files. Old projects stay in the old app. The Qwen3-ASR model (987,015,347 bytes) must be installed again for the new ID with `tools/install-model.mjs`, and a source video must be imported again to continue a project. The MVP exported to `Movies/VlogSubtitles`; those files remain in shared storage and are not moved. New exports use `Movies/Mimosa`. The Gradle `rootProject.name` is `Mimosa`.
+
 
 ### 6. Timeline adjustment [Future / Deferred]
 

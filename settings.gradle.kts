@@ -18,5 +18,5 @@ dependencyResolutionManagement {
         google { content { includeGroupByRegex("com\\.android.*"); includeGroupByRegex("androidx.*"); includeGroupByRegex("com\\.google\\.testing.*") } }
     }
 }
-rootProject.name = "VlogSubtitles"
+rootProject.name = "Mimosa"
 include(":app")

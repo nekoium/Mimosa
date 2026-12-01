@@ -1,6 +1,6 @@
 # Building and contributing
 
-The product contract and planned gaps are documented in [docs/DESIGN.md](docs/DESIGN.md). The Android application ID, namespace, and Kotlin package are `dev.nekoium.mimosa`. The visible app label, icon, and export folder still follow the initial MVP; see issue 5 in the design.
+The product contract and planned gaps are documented in [docs/DESIGN.md](docs/DESIGN.md). The Android application ID, namespace, and Kotlin package are `dev.nekoium.mimosa`. The app label is **Mimosa**, the launcher icon is the Pom-pom mark from `assets/mimosa.svg`, and exports go to `Movies/Mimosa`; see issue 5 in the design for the migration from the earlier `app.vlog.subtitles` package.
 
 ## Build
 
