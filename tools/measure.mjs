@@ -14,7 +14,7 @@ if (!/^[a-z0-9-]+$/.test(phase)) throw Error('Expected measurement phase name');
 mkdirSync('.local/evidence', {recursive:true});
 for (let i = 0; i < 90; i++) {
   appendFileSync(`.local/evidence/${phase}-metrics.jsonl`, JSON.stringify({at:new Date().toISOString(),
-    memory:run('shell','dumpsys','meminfo','app.vlog.subtitles'),
+    memory:run('shell','dumpsys','meminfo','dev.nekoium.mimosa'),
     battery:run('shell','dumpsys','battery'),
     thermal:run('shell','dumpsys','thermalservice')}) + '\n');
   await new Promise(resolve => setTimeout(resolve, 10000));

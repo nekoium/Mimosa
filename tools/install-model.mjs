@@ -13,7 +13,7 @@ const run = (...args) => {
   return result.stdout.trim();
 };
 if (run('get-state') !== 'device') throw Error('Selected Android device is not ready');
-run('shell','run-as','app.vlog.subtitles','mkdir','-p',`files/${name}/tokenizer`);
+run('shell','run-as','dev.nekoium.mimosa','mkdir','-p',`files/${name}/tokenizer`);
 const files = ['conv_frontend.onnx','encoder.int8.onnx','decoder.int8.onnx',
   ...readdirSync(join(directory,'tokenizer')).map(file=>`tokenizer/${file}`)];
 for (const file of files.filter(file => !requested.length || requested.includes(file))) {
@@ -21,7 +21,7 @@ for (const file of files.filter(file => !requested.length || requested.includes(
   let carry = Buffer.alloc(0);
   // Windows adb shell treats binary Ctrl-Z as EOF; ASCII transfer avoids that corruption.
   const command = `"base64 -d > files/${name}/${file}"`;
-  const child = spawn(adb, ['-s',serial,'shell','-T','run-as','app.vlog.subtitles','sh','-c',command], {stdio:['pipe','ignore','pipe'], windowsHide:true});
+  const child = spawn(adb, ['-s',serial,'shell','-T','run-as','dev.nekoium.mimosa','sh','-c',command], {stdio:['pipe','ignore','pipe'], windowsHide:true});
   let errors = '';
   child.stderr.on('data', chunk => errors += chunk);
   child.stdin.on('error', () => {});
@@ -35,8 +35,8 @@ for (const file of files.filter(file => !requested.length || requested.includes(
   }
   child.stdin.end(carry.toString('base64'));
   if (await exit !== 0) throw Error(errors);
-  const remoteSize = Number(run('shell','run-as','app.vlog.subtitles','stat','-c','%s',`files/${name}/${file}`));
-  const remoteHash = run('shell','run-as','app.vlog.subtitles','sha256sum',`files/${name}/${file}`).split(/\s+/)[0];
+  const remoteSize = Number(run('shell','run-as','dev.nekoium.mimosa','stat','-c','%s',`files/${name}/${file}`));
+  const remoteHash = run('shell','run-as','dev.nekoium.mimosa','sha256sum',`files/${name}/${file}`).split(/\s+/)[0];
   if (remoteSize !== statSync(join(directory,file)).size || remoteHash !== hash.digest('hex')) throw Error(`Incomplete copy: ${file}`);
   console.log(`${file}: ${remoteSize} bytes, SHA256 verified`);
 }

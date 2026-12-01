@@ -1,6 +1,6 @@
 # Building and contributing
 
-The product contract and planned gaps are documented in [docs/DESIGN.md](docs/DESIGN.md). The current Android package is `app.vlog.subtitles`; identifier changes are tracked separately from documentation rebranding.
+The product contract and planned gaps are documented in [docs/DESIGN.md](docs/DESIGN.md). The Android application ID, namespace, and Kotlin package are `dev.nekoium.mimosa`. The visible app label, icon, and export folder still follow the initial MVP; see issue 5 in the design.
 
 ## Build
 
@@ -33,7 +33,7 @@ Every device helper requires an explicit serial through `ANDROID_SERIAL` or `--s
 $env:ANDROID_SERIAL = 'YOUR_DEVICE_SERIAL'
 node tools/adb.mjs get-state
 node tools/adb.mjs install -r app/build/outputs/apk/debug/app-debug.apk
-node tools/adb.mjs shell am start -n app.vlog.subtitles/.MainActivity
+node tools/adb.mjs shell am start -n dev.nekoium.mimosa/.MainActivity
 ```
 
 The helpers resolve `adb` from `PATH`. Set `ADB_PATH` to the full executable path if it is not on `PATH`. `--serial` overrides `ANDROID_SERIAL`; for example, `node tools/capture.mjs --serial YOUR_DEVICE_SERIAL editor`. These rules apply to `adb.mjs`, `capture.mjs`, `device-test.mjs`, `install-model.mjs`, and `measure.mjs`.

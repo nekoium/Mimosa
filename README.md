@@ -34,7 +34,7 @@ Before the first transcription, download and install the model through ADB as de
 - Keep the app in the foreground while processing. Background completion is not guaranteed.
 - There is one active editable project. Imported recordings are copied into app storage; older import copies are not automatically removed.
 - Captions use Android system fonts and CJK fallback.
-- Internal package names (`app.vlog.subtitles`), the current app label **Vlog Subtitles**, the editor title **Subtitles**, and the export folder come from the initial MVP. Their Mimosa rebranding is tracked in [project issues](https://github.com/nekoium/Mimosa/issues).
+- The Android application ID and package are `dev.nekoium.mimosa`. The current app label **Vlog Subtitles**, the editor title **Subtitles**, and the export folder come from the initial MVP. Their Mimosa rebranding is tracked in [project issues](https://github.com/nekoium/Mimosa/issues).
 
 ## Project and support
 

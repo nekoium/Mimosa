@@ -1,4 +1,4 @@
-package app.vlog.subtitles
+package dev.nekoium.mimosa
 
 import android.content.Intent
 import android.os.Bundle

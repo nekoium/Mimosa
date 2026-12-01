@@ -1,4 +1,4 @@
-package app.vlog.subtitles
+package dev.nekoium.mimosa
 
 import java.text.BreakIterator
 import java.util.Locale

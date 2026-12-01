@@ -1,4 +1,4 @@
-package app.vlog.subtitles
+package dev.nekoium.mimosa
 
 import org.junit.Assert.*
 import org.junit.Test

@@ -8,7 +8,7 @@
 
 `Project.kt` persists the copied source and raw/editable timed segments atomically. `Session.kt` manages import, recognition, text editing, and export state. Import currently saves the selected source and starts recognition immediately. The explicit preview and Start gate is a documented gap.
 
-Runtime model files occupy 987,015,347 bytes in the app's private files directory. The development installer streams Base64 through hidden ADB processes and checks size and SHA-256 on both sides; Windows ADB text stdin can truncate binary input at Ctrl-Z. No recording or model is sent to a processing service.
+Runtime model files occupy 987,015,347 bytes in the app's private files directory (`filesDir`), which is separate for each application ID. The development installer streams Base64 through hidden ADB processes and checks size and SHA-256 on both sides; Windows ADB text stdin can truncate binary input at Ctrl-Z. No recording or model is sent to a processing service.
 
 ## Caption layout and timing
 
@@ -18,7 +18,7 @@ Runtime model files occupy 987,015,347 bytes in the app's private files director
 
 ## Native editor and export
 
-`MainActivity.kt` contains one Compose editor with import state, video preview, editable manuscript, timestamp seeking, export, and system open/share actions. The existing English labels and package identifiers belong to the initial MVP and await Mimosa app rebranding.
+`MainActivity.kt` contains one Compose editor with import state, video preview, editable manuscript, timestamp seeking, export, and system open/share actions. The existing English labels belong to the initial MVP and await Mimosa app rebranding. The application ID and package are `dev.nekoium.mimosa`.
 
 `VideoExport.kt` uses Media3 Transformer with H.264/AAC. It preserves aspect ratio and rotation, caps the short edge at 720 pixels without upscaling, estimates bitrate against the 100 MB limit, checks output size, and retries once with a lower ceiling when needed. Export applies 1.5× gain to mono/stereo audio, publishes the successful MP4 through MediaStore, and removes the temporary encoder file.
 

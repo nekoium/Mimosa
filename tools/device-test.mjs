@@ -4,7 +4,7 @@ const { adb, serial } = adbConfig();
 const state = spawnSync(adb,['-s',serial,'get-state'],{encoding:'utf8',windowsHide:true});
 if (state.error) throw state.error;
 if (state.status !== 0 || state.stdout.trim() !== 'device') throw Error(state.stderr || 'Selected Android device is not ready');
-const child = spawn(adb,['-s',serial,'shell','am','instrument','-w','-r','-e','class','app.vlog.subtitles.DeviceWorkflowTest','app.vlog.subtitles.test/androidx.test.runner.AndroidJUnitRunner'],{stdio:['ignore','pipe','pipe'],windowsHide:true});
+const child = spawn(adb,['-s',serial,'shell','am','instrument','-w','-r','-e','class','dev.nekoium.mimosa.DeviceWorkflowTest','dev.nekoium.mimosa.test/androidx.test.runner.AndroidJUnitRunner'],{stdio:['ignore','pipe','pipe'],windowsHide:true});
 let output = '';
 child.stdout.on('data', bytes=>{output += bytes; process.stdout.write(bytes);});
 child.stderr.on('data', bytes=>{output += bytes; process.stderr.write(bytes);});

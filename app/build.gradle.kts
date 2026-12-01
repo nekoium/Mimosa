@@ -4,10 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 android {
-    namespace = "app.vlog.subtitles"
+    namespace = "dev.nekoium.mimosa"
     compileSdk = 36
     defaultConfig {
-        applicationId = "app.vlog.subtitles"
+        applicationId = "dev.nekoium.mimosa"
         minSdk = 29
         targetSdk = 36
         versionCode = 1

@@ -1,4 +1,4 @@
-package app.vlog.subtitles
+package dev.nekoium.mimosa
 
 import android.content.Context
 import android.graphics.Canvas

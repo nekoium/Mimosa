@@ -1,4 +1,4 @@
-package app.vlog.subtitles
+package dev.nekoium.mimosa
 
 import android.app.Application
 import android.media.MediaMetadataRetriever

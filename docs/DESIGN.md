@@ -62,7 +62,7 @@ The current application is a single-activity editor. These names describe observ
 | `Saved` | **Video saved** with system **Open** and **Share** actions; later text edits invalidate the previous export action. |
 | `Error` | A concise inline import, recognition, save, or export failure; retain recoverable source and transcript data. |
 
-Current import behavior calls `recognize()` inside `Session.importVideo()` after copying and saving the source. It therefore starts transcription automatically. A **Transcribe** fallback can appear for a project with no segments, but it is not the target confirmation gate. Built-in recording and interactive subtitle style controls do not exist yet. The installed app label remains **Vlog Subtitles**, the editor header remains **Subtitles**, and identifiers remain `app.vlog.subtitles`.
+Current import behavior calls `recognize()` inside `Session.importVideo()` after copying and saving the source. It therefore starts transcription automatically. A **Transcribe** fallback can appear for a project with no segments, but it is not the target confirmation gate. Built-in recording and interactive subtitle style controls do not exist yet. The installed app label remains **Vlog Subtitles**, the editor header remains **Subtitles**, and the export folder remain MVP names. The application ID, namespace, and Kotlin package are `dev.nekoium.mimosa`.
 
 ## Target experience flow
 
@@ -137,11 +137,11 @@ Validate preview/export parity with portrait, landscape, and rotated media; one-
 
 ### 5. Mimosa rebranding
 
-**Status: repository and documentation use Mimosa; Android rebranding is pending.** Replace the visible **Vlog Subtitles** app label and **Subtitles** editor title with **Mimosa**. Update icon artwork, launcher and store metadata, relevant output naming, and package or module identifiers as one deliberate change.
+**Status: repository and documentation use Mimosa. The Android application ID, namespace, and package are `dev.nekoium.mimosa`; the visible label, title, icon, and export folder are pending.** Replace the visible **Vlog Subtitles** app label and **Subtitles** editor title with **Mimosa**. Update icon artwork, launcher and store metadata, and relevant output naming.
 
-Current identifiers include `app.vlog.subtitles`, the instrumentation package, source namespaces, ADB helpers, export folder, and project metadata. Audit references together. Specify the effect of an application ID change on installed app data and model storage; avoid silently stranding a user's current project or requiring an unexplained model reinstall. Update installation instructions and test selectors alongside the app change.
+The application ID changed from `app.vlog.subtitles` to `dev.nekoium.mimosa`. Android treats this as a different app: a phone that has the old package installs both side by side, and the new app starts with no project, no model, and no access to the old app's private files. Old projects stay in the old app. The Qwen3-ASR model (987,015,347 bytes) must be installed again for the new ID with `tools/install-model.mjs`, and a source video must be imported again to continue a project. Exports already in `Movies/VlogSubtitles` remain in shared storage. Identifiers still to audit with the label change: the export folder `Movies/VlogSubtitles` and the Gradle `rootProject.name`.
 
-The initial public snapshot intentionally preserves Kotlin app source and the existing MVP identifiers. Documentation naming does not claim that the installed app has already changed its label or icon.
+Documentation naming does not claim that the installed app has already changed its label or icon.
 
 ### 6. Timeline adjustment [Future / Deferred]
 

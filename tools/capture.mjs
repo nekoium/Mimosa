@@ -14,6 +14,6 @@ mkdirSync('.local/evidence',{recursive:true});
 const png = run(['exec-out','screencap','-p']);
 if (png[0] !== 137 || png.subarray(1,4).toString() !== 'PNG') throw Error('Screenshot is not PNG');
 writeFileSync(`.local/evidence/${name}.png`,png);
-run(['shell','uiautomator','dump','/sdcard/Android/data/app.vlog.subtitles/files/ui.xml']);
-writeFileSync(`.local/evidence/${name}.xml`,run(['exec-out','cat','/sdcard/Android/data/app.vlog.subtitles/files/ui.xml']));
+run(['shell','uiautomator','dump','/sdcard/Android/data/dev.nekoium.mimosa/files/ui.xml']);
+writeFileSync(`.local/evidence/${name}.xml`,run(['exec-out','cat','/sdcard/Android/data/dev.nekoium.mimosa/files/ui.xml']));
 console.log(`Captured ${name}`);
