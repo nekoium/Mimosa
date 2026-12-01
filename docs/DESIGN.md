@@ -8,7 +8,13 @@ Mimosa is a local-first Android app for adding subtitles to spoken vlogs. Qwen3-
 
 The primary result is one MP4 with burned-in subtitles, ready to open or share. Successful exports must be smaller than **100 MB (100,000,000 bytes)**. Preserve source orientation and aspect ratio, scale the short edge to at most **720 pixels** without upscaling, and apply **1.5× audio gain**. Use H.264 video and AAC audio. Preserve the original recording.
 
-Recordings, decoded audio, and transcripts remain local. The current manifest does not request Internet permission. Development-time model downloads are separate from app processing; importing or recognizing a recording must never upload it.
+Recordings, decoded audio, and transcripts remain local. The current manifest does not request Internet permission. The app never downloads the model itself. The model is imported from a file the user obtained separately; importing or recognizing a recording must never upload it.
+
+### Model setup
+
+The 987 MB Qwen3-ASR model is not in the APK. Until the six files listed in [model-manifest.json](model-manifest.json) are present in `filesDir/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/` with the exact sizes, the empty state shows setup instead of **Import video**: a primary pill **Import model**, and below it a plain text link titled **Download speech model**, with no URL, size, or explanation on screen. The link opens the official Sherpa `.tar.bz2` release in the system browser (`Intent.ACTION_VIEW`), so the app needs no `INTERNET` permission; a missing browser shows `No browser found` inline. **Import model** opens the system file picker (`*/*`, because file managers rarely map `.tar.bz2` to a MIME type).
+
+The app stream-extracts the archive from the picked URI into `<model>.import` in `filesDir`, drops the top-level folder, ignores other files, rejects absolute, backslash and `..` paths, checks the exact size and SHA-256 of every file, and renames the staging folder into place. The staging folder is removed on success and on failure. While running, the screen shows `Importing model…` with a progress bar; a bad archive shows `Couldn't import the model. Choose the Qwen3-ASR 0.6B archive.` When the model is ready, the setup disappears and the normal **Import video** screen appears. `tools/install-model.mjs` remains the install path for debug builds during development.
 
 ### Non-goals
 
@@ -141,7 +147,7 @@ Validate preview/export parity with portrait, landscape, and rotated media; one-
 
 The icon is the gold Pom-pom mark (`#EDAE1C`, `#F6CA4C`, `#B8740B`) on the light `#F7F8FA` background. Standalone SVGs are in `assets/`: `mimosa.svg` (color), `mimosa-black.svg`, and `mimosa-white.svg`. The adaptive launcher foreground (`app/src/main/res/drawable/ic_launcher_foreground.xml`) scales the mark to fit the 66dp safe zone of the 108dp canvas. The editor title keeps 24sp semibold text in the 72dp toolbar.
 
-The application ID changed from `app.vlog.subtitles` to `dev.nekoium.mimosa`. Android treats this as a different app: a phone that has the old package installs both side by side, and the new app starts with no project, no model, and no access to the old app's private files. Old projects stay in the old app. The Qwen3-ASR model (987,015,347 bytes) must be installed again for the new ID with `tools/install-model.mjs`, and a source video must be imported again to continue a project. The MVP exported to `Movies/VlogSubtitles`; those files remain in shared storage and are not moved. New exports use `Movies/Mimosa`. The Gradle `rootProject.name` is `Mimosa`.
+The application ID changed from `app.vlog.subtitles` to `dev.nekoium.mimosa`. Android treats this as a different app: a phone that has the old package installs both side by side, and the new app starts with no project, no model, and no access to the old app's private files. Old projects stay in the old app. The Qwen3-ASR model (987,015,347 bytes) must be imported again for the new ID (in the app, or with `tools/install-model.mjs` on a debug build), and a source video must be imported again to continue a project. The MVP exported to `Movies/VlogSubtitles`; those files remain in shared storage and are not moved. New exports use `Movies/Mimosa`. The Gradle `rootProject.name` is `Mimosa`.
 
 
 ### 6. Timeline adjustment [Future / Deferred]

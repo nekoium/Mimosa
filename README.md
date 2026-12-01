@@ -18,7 +18,12 @@ Both screenshots come from a synthetic 10-second demo clip that was transcribed 
 
 Mimosa needs **Android 10 or later** and an **arm64-v8a** phone. Download [version 0.0.1](https://github.com/nekoium/Mimosa/releases/tag/v0.0.1) and install `mimosa-0.0.1-arm64-v8a.apk`. Compare it with `SHA256SUMS.txt` from the same release before you install.
 
-The speech model is not in the APK. It occupies about **987 MB**, and the app has no download feature yet. The current model installer copies the files with `adb run-as`, which Android allows only for debuggable builds. This means **the 0.0.1 release APK installs and opens, but it cannot transcribe until model delivery is added**. To transcribe today, build the debug app from source and install the model with the steps below.
+The speech model is not in the APK. It occupies about **987 MB**, so keep enough free space for the archive and the imported copy. Set it up once in the app:
+
+1. Tap **Download speech model**. Your browser downloads `sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2` from the official Sherpa-ONNX release.
+2. Return to Mimosa, tap **Import model**, and choose that file. Mimosa checks every file and installs it. You can delete the archive afterward.
+
+After that, **Import video** appears and everything works offline.
 
 ### Build from source
 
@@ -32,7 +37,7 @@ $env:ANDROID_SERIAL = 'YOUR_DEVICE_SERIAL'
 node tools/adb.mjs install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Open the app once, then install the model from your computer:
+Debug builds can also take the model from your computer, which skips the in-app import. Open the app once, then run:
 
 ```powershell
 node tools/model-manifest.mjs

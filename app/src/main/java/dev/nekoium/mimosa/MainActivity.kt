@@ -67,6 +67,9 @@ class MainActivity : ComponentActivity() {
         val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) session.importVideo(uri)
         }
+        val modelPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) session.importModel(uri)
+        }
         val player = remember { ExoPlayer.Builder(this).build() }
         LaunchedEffect(project?.source) {
             player.pause()
@@ -81,16 +84,30 @@ class MainActivity : ComponentActivity() {
             Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
                 Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Mimosa", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    if (project != null) {
+                    if (project != null && session.modelReady) {
                         TextButton(onClick = { player.pause(); focus.clearFocus(); picker.launch(arrayOf("video/*")) }, enabled = !busy) { Text("Change video") }
                         Button(onClick = { player.pause(); focus.clearFocus(); session.export() }, enabled = !busy && project.segments.isNotEmpty(), contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)) { Text("Export video") }
                     }
                 }
-                if (project == null) {
+                if (project == null || !session.modelReady) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Button(onClick = { picker.launch(arrayOf("video/*")) }, enabled = !busy,
-                                modifier = Modifier.width(220.dp).height(56.dp)) { Text("Import video", fontSize = 17.sp) }
+                            if (session.modelReady) {
+                                Button(onClick = { picker.launch(arrayOf("video/*")) }, enabled = !busy,
+                                    modifier = Modifier.width(220.dp).height(56.dp)) { Text("Import video", fontSize = 17.sp) }
+                            } else {
+                                Button(onClick = { modelPicker.launch(arrayOf("*/*")) }, enabled = !busy,
+                                    modifier = Modifier.width(220.dp).height(56.dp)) { Text("Import model", fontSize = 17.sp) }
+                                if (busy) {
+                                    Spacer(Modifier.height(20.dp))
+                                    Text(session.stage, fontSize = 14.sp, color = Color(0xFF64717E))
+                                    Spacer(Modifier.height(10.dp))
+                                    LinearProgressIndicator(progress = { session.progress }, modifier = Modifier.width(220.dp))
+                                } else TextButton(onClick = {
+                                    try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(ModelImport.DOWNLOAD_URL))) }
+                                    catch (_: android.content.ActivityNotFoundException) { session.report("No browser found") }
+                                }) { Text("Download speech model") }
+                            }
                             session.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
                         }
                     }

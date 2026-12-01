@@ -8,6 +8,7 @@ The application source is MIT licensed. The following components retain their ow
 | Sherpa-ONNX Android AAR | `com.github.k2-fsa:sherpa-onnx:1.12.34`, JitPack | Apache 2.0 | https://github.com/k2-fsa/sherpa-onnx/tree/v1.12.34 |
 | ONNX Runtime | Native library inside the pinned Sherpa AAR | MIT | https://github.com/microsoft/onnxruntime |
 | Jetpack Compose, AndroidX and Media3 | Pinned in Gradle build files | Apache 2.0 | https://android.googlesource.com/platform/frameworks/support/ and https://github.com/androidx/media |
+| Apache Commons Compress | 1.27.1, with transitive Commons IO, Codec and Lang; reads the `.tar.bz2` model archive | Apache 2.0 | https://commons.apache.org/proper/commons-compress/ |
 | Kotlin | 2.1.21 | Apache 2.0 | https://github.com/JetBrains/kotlin |
 | Guava | Media3 transitive dependency | Apache 2.0 | https://github.com/google/guava |
 | Android system fonts | Supplied by Android on the device; no font files redistributed | Platform-provided | Android font fallback |

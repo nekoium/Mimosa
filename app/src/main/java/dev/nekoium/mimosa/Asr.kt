@@ -16,7 +16,7 @@ object Asr {
         val clock = SystemClock.elapsedRealtime()
         val samples = Audio.decode(context, uri)
         val dir = File(context.filesDir, MODEL)
-        require(File(dir, "decoder.int8.onnx").exists()) { "Speech model files are missing" }
+        require(ModelImport.isReady(context.filesDir)) { "Speech model files are missing" }
         val config = OfflineRecognizerConfig(modelConfig = OfflineModelConfig(
             qwen3Asr = OfflineQwen3AsrModelConfig(
                 convFrontend = File(dir, "conv_frontend.onnx").path,
