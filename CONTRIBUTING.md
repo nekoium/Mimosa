@@ -25,6 +25,19 @@ node --test tools/adb-config.test.mjs
 
 The helper sets project-local Gradle and Android user directories, uses JDK 17, and passes `--no-daemon`. With your own JDK 17 and SDK setup, use `./gradlew test` or `gradlew.bat test`. Output APK: `app/build/outputs/apk/debug/app-debug.apk`. The development APK uses a local debug key and is not a public release build.
 
+## Sign a release
+
+`assembleDebug` and the unit tests never need signing material. `:app:assembleRelease` signs the APK only when `MIMOSA_SIGNING_STORE_FILE` is set; without it the release APK is unsigned. Keep the PKCS12 keystore and its passwords outside the repository and pass them through the environment of the Gradle process:
+
+| Variable | Meaning |
+| --- | --- |
+| `MIMOSA_SIGNING_STORE_FILE` | Path to the PKCS12 keystore |
+| `MIMOSA_SIGNING_STORE_PASSWORD` | Keystore password |
+| `MIMOSA_SIGNING_KEY_ALIAS` | Key alias |
+| `MIMOSA_SIGNING_KEY_PASSWORD` | Key password |
+
+Never write these values into files, logs, issues, or release notes. Verify a signed APK with `apksigner verify --print-certs`.
+
 ## Select a device
 
 Every device helper requires an explicit serial through `ANDROID_SERIAL` or `--serial <device-serial>` (also `--serial=<device-serial>`). There is no default device. Find your serial with `adb devices -l`, then select a device you control:

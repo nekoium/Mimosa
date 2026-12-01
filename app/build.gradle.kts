@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+val releaseStore = providers.environmentVariable("MIMOSA_SIGNING_STORE_FILE").orNull
 android {
     namespace = "dev.nekoium.mimosa"
     compileSdk = 36
@@ -11,9 +12,23 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "0.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
+    }
+    signingConfigs {
+        create("mimosaRelease") {
+            storeFile = releaseStore?.let { file(it) }
+            storePassword = providers.environmentVariable("MIMOSA_SIGNING_STORE_PASSWORD").orNull
+            keyAlias = providers.environmentVariable("MIMOSA_SIGNING_KEY_ALIAS").orNull
+            keyPassword = providers.environmentVariable("MIMOSA_SIGNING_KEY_PASSWORD").orNull
+            storeType = "PKCS12"
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            if (releaseStore != null) signingConfig = signingConfigs.getByName("mimosaRelease")
+        }
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
