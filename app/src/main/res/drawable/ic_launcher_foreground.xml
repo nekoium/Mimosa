@@ -1,6 +1,6 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Source: assets/mimosa.svg (256 unit viewBox). Scaled by 0.29 so the mark stays inside the 66dp adaptive-icon safe circle (farthest point 32.4dp from center). -->
-    <group android:translateX="16.88" android:translateY="16.88" android:scaleX="0.29" android:scaleY="0.29">
+    <!-- Source: assets/mimosa.svg (256 unit viewBox). Scaled by 0.23 and centered (translate = 54 - 128 * 0.23 = 24.56) so the mark stays well inside the 66dp adaptive-icon safe circle (farthest point about 25.7dp from center). -->
+    <group android:translateX="24.56" android:translateY="24.56" android:scaleX="0.23" android:scaleY="0.23">
         <path android:fillColor="#EDAE1C" android:fillType="evenOdd" android:pathData="M128 108L145.5 38.4A18 18 0 1 0 110.5 38.4Z"/>
         <path android:fillColor="#F6CA4C" android:fillType="evenOdd" android:pathData="M138 110.7L187.9 59.1A18 18 0 1 0 157.7 41.7Z"/>
         <path android:fillColor="#EDAE1C" android:fillType="evenOdd" android:pathData="M145.3 118L214.3 98.3A18 18 0 1 0 196.9 68.1Z"/>
