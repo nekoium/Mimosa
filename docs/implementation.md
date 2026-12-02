@@ -4,7 +4,7 @@
 
 ## Recognition and project storage
 
-`Asr.kt` uses Sherpa-ONNX 1.12.34 with the Qwen3-ASR 0.6B INT8 `2026-03-25` distribution. `Audio.kt` decodes through Android MediaCodec and resamples to 16 kHz mono. Recognition runs on CPU over quiet-boundary audio ranges, normally 10–18 seconds, with a short final tail merged into the preceding range. The current implementation has no VAD or overlapping context. The manifest omits INTERNET.
+`Asr.kt` uses Sherpa-ONNX 1.12.34 with the Qwen3-ASR 0.6B INT8 `2026-03-25` distribution. `Audio.kt` decodes through Android MediaCodec and resamples to 16 kHz mono. Recognition runs on CPU over quiet-boundary audio ranges, normally 10–18 seconds, with a short final tail merged into the preceding range. The current implementation has no VAD or overlapping context. INTERNET permission is used only when the user chooses the in-app model download from the official Sherpa-ONNX release; recordings, audio, and transcripts never leave the device.
 
 `Project.kt` persists the copied source and raw/editable timed segments atomically. `Session.kt` manages import, recognition, text editing, and export state. Import currently saves the selected source and starts recognition immediately. The explicit preview and Start gate is a documented gap.
 
@@ -18,7 +18,7 @@ Runtime model files occupy 987,015,347 bytes in the app's private files director
 
 ## Native editor and export
 
-`MainActivity.kt` contains one Compose editor with import state, video preview, editable manuscript, timestamp seeking, export, and system open/share actions. The editor header and app label are **Mimosa**, and exports are saved through MediaStore to `Movies/Mimosa`. The application ID and package are `dev.nekoium.mimosa`. The launcher icon is a vector adaptive icon built from `assets/mimosa.svg`.
+`MainActivity.kt` contains one Compose editor with import state, video preview, editable manuscript, timestamp seeking, export, and system open/share actions. The editor header and app label are **Mimosa**, and exports are saved through MediaStore to `Movies/Mimosa`. The application ID and package are `dev.nekoium.mimosa`. The launcher icon uses transparent PNG mipmaps rendered from `assets/mimosa.svg`.
 
 `VideoExport.kt` uses Media3 Transformer with H.264/AAC. It preserves aspect ratio and rotation, caps the short edge at 720 pixels without upscaling, estimates bitrate against the 100 MB limit, checks output size, and retries once with a lower ceiling when needed. Export applies 1.5× gain to mono/stereo audio, publishes the successful MP4 through MediaStore, and removes the temporary encoder file.
 

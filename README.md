@@ -4,7 +4,7 @@
 
 Mimosa adds subtitles to your spoken vlogs on your Android phone. Import a recording, fix the transcript, and export one MP4 with the captions burned in.
 
-Speech recognition runs on the device with Qwen3-ASR 0.6B. Your recording, audio, and text never leave the phone, and the app has no Internet permission.
+Speech recognition runs on the device with Qwen3-ASR 0.6B. Your recordings, audio, and transcripts never leave the phone. Internet permission is used only if you choose to download the speech model inside the app.
 
 ## See it in use
 
@@ -16,21 +16,16 @@ Both screenshots come from a synthetic 10-second demo clip that was transcribed 
 
 ## Get started
 
-Mimosa needs **Android 10 or later** and an **arm64-v8a** phone. Download [version 0.0.2](https://github.com/nekoium/Mimosa/releases/tag/v0.0.2) and pick one APK. Compare it with `SHA256SUMS.txt` from the same release before you install.
+Mimosa needs **Android 10 or later** and an **arm64-v8a** phone. Download [version 0.0.3](https://github.com/nekoium/Mimosa/releases/tag/v0.0.3): `mimosa-0.0.3-arm64-v8a.apk` (about 56 MB). Compare it with `SHA256SUMS.txt` from the same release before you install.
 
-| APK | Size | Speech model |
-| --- | --- | --- |
-| `mimosa-0.0.2-arm64-v8a-full.apk` | about 1 GB | Included. Install, open, and tap **Import video**. |
-| `mimosa-0.0.2-arm64-v8a.apk` | about 56 MB | Import it once in the app (steps below). |
+Set up the speech model once, with either option:
 
-The full APK reads the model straight from the installed app, so it takes no extra storage beyond the APK itself. Both APKs share one app ID and signing key. Updating from the slim APK to the full one keeps its imported model copy (about **987 MB**) until you clear the app's storage.
+- **Download speech model** downloads the open-source Qwen3-ASR 0.6B archive directly inside Mimosa from the [official Sherpa-ONNX release](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2). You can pause and tap the button again to resume, including after reopening the app. Mimosa installs and verifies all six files, then immediately deletes its temporary archive.
+- **Import model from file** opens the system picker for an already-downloaded `sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2`. This option does not use Internet. The **?** beside it opens file guidance and a **Download in browser** link to the official archive. Mimosa verifies and installs the files without deleting your original archive.
 
-With the slim APK, set up the model once in the app:
+The download is about **879 MB**, and the installed model occupies about **987 MB**. Allow about **1.9 GB** of free space during setup. Downloading and importing show progress and can be paused or canceled. An interrupted download keeps its partial archive for retry; an invalid archive is discarded.
 
-1. Tap **Download speech model**. Your browser downloads `sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2` from the official Sherpa-ONNX release.
-2. Return to Mimosa, tap **Import model**, and choose that file. Mimosa checks every file and installs it. You can delete the archive afterward.
-
-After that, **Import video** appears and everything works offline.
+After setup, **Import video** appears and everything works offline. Updates retain your existing model and project. If an older installation stored the model only inside its APK, set up the model once after updating; your saved project is kept.
 
 ### Build from source
 
@@ -39,14 +34,12 @@ Install JDK 17, Android SDK platform 36 with build tools 36.0.0, and Node.js. Gr
 Gradle expects the Sherpa-ONNX 1.12.34 Android library at `.local/downloads/sherpa.aar`. It is not in the repository. Download it as described in CONTRIBUTING.md and set `sdk.dir` in your own `local.properties`.
 
 ```powershell
-node tools/build.mjs :app:assembleSlimDebug test
+node tools/build.mjs :app:assembleDebug :app:testDebugUnitTest :app:testReleaseUnitTest
 $env:ANDROID_SERIAL = 'YOUR_DEVICE_SERIAL'
-node tools/adb.mjs install -r app/build/outputs/apk/slim/debug/app-slim-debug.apk
+node tools/adb.mjs install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The `full` flavor needs the six model files on your computer (see [CONTRIBUTING.md](CONTRIBUTING.md)): `node tools/build.mjs :app:assembleFullDebug`.
-
-Slim debug builds can also take the model from your computer, which skips the in-app import. Open the app once, then run:
+No model files are needed to build or run JVM tests. Debug builds can also take the model from your computer, which skips setup. Open the app once, then run:
 
 ```powershell
 node tools/model-manifest.mjs
@@ -71,7 +64,7 @@ Exports are smaller than **100 MB**. Output keeps the aspect ratio and orientati
 
 ## Privacy and limitations
 
-Everything happens on your phone. The app does not request Internet permission, needs no account, and uses no remote transcription service.
+Recordings, audio, and transcripts never leave your phone. Mimosa needs no account and uses no remote transcription service. It requests Internet permission only for the optional in-app model download from the official Sherpa-ONNX release (including GitHub's release-asset CDN). Local file import, recognition, editing, and export do not use Internet.
 
 - Mimosa targets short spoken vlogs. Longer recordings, other devices, and other input formats are not validated.
 - Recognition can contain mistakes, repetitions, and filler words. A transcript may start with a stray `<asr_text>` tag, which you can delete. The demo above had that tag removed and a misheard product name corrected.

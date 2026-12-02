@@ -96,17 +96,44 @@ class MainActivity : ComponentActivity() {
                                 Button(onClick = { picker.launch(arrayOf("video/*")) }, enabled = !busy,
                                     modifier = Modifier.width(220.dp).height(56.dp)) { Text("Import video", fontSize = 17.sp) }
                             } else {
-                                Button(onClick = { modelPicker.launch(arrayOf("*/*")) }, enabled = !busy,
-                                    modifier = Modifier.width(220.dp).height(56.dp)) { Text("Import model", fontSize = 17.sp) }
                                 if (busy) {
-                                    Spacer(Modifier.height(20.dp))
                                     Text(session.stage, fontSize = 14.sp, color = Color(0xFF64717E))
                                     Spacer(Modifier.height(10.dp))
-                                    LinearProgressIndicator(progress = { session.progress }, modifier = Modifier.width(220.dp))
-                                } else TextButton(onClick = {
-                                    try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(ModelImport.DOWNLOAD_URL))) }
-                                    catch (_: android.content.ActivityNotFoundException) { session.report("No browser found") }
-                                }) { Text("Download speech model") }
+                                    if (session.progress > 0) {
+                                        Text("${(session.progress * 100).toInt()}%", fontSize = 14.sp, color = Color(0xFF64717E))
+                                        Spacer(Modifier.height(10.dp))
+                                        LinearProgressIndicator(progress = { session.progress }, modifier = Modifier.width(260.dp))
+                                    } else LinearProgressIndicator(modifier = Modifier.width(260.dp))
+                                    TextButton(onClick = { session.pauseModel() }) {
+                                        Text(if (session.stage == "Downloading model…") "Pause" else "Cancel")
+                                    }
+                                } else {
+                                    Button(onClick = { session.downloadModel() },
+                                        modifier = Modifier.width(280.dp).height(56.dp)) { Text("Download speech model", fontSize = 17.sp) }
+                                    var helpOpen by remember { mutableStateOf(false) }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        TextButton(onClick = { modelPicker.launch(arrayOf("*/*")) }) { Text("Import model from file") }
+                                        Box {
+                                            IconButton(onClick = { helpOpen = true }, modifier = Modifier.size(48.dp)
+                                                .semantics { contentDescription = "Model file help" }) {
+                                                Text("?", color = Color(0xFF64717E), fontSize = 18.sp)
+                                            }
+                                            DropdownMenu(expanded = helpOpen, onDismissRequest = { helpOpen = false },
+                                                modifier = Modifier.width(300.dp), containerColor = Paper,
+                                                shape = RoundedCornerShape(12.dp),
+                                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDDE2E8))) {
+                                                Text("Download sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2 (~879 MB) from the official Sherpa-ONNX release, then pick it with Import model from file.",
+                                                    color = Ink, fontSize = 14.sp, lineHeight = 21.sp,
+                                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                                                DropdownMenuItem(text = { Text("Download in browser", color = Slate) }, onClick = {
+                                                    helpOpen = false
+                                                    try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(ModelImport.DOWNLOAD_URL))) }
+                                                    catch (_: android.content.ActivityNotFoundException) { session.report("No browser found") }
+                                                })
+                                            }
+                                        }
+                                    }
+                                }
                             }
                             session.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
                         }

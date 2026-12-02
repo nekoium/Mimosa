@@ -19,24 +19,17 @@ node tools/download.mjs https://jitpack.io/com/github/k2-fsa/sherpa-onnx/1.12.34
 Set `sdk.dir` in ignored `local.properties` to your Android SDK. Then:
 
 ```powershell
-node tools/build.mjs :app:assembleSlimDebug test
+node tools/build.mjs :app:assembleDebug :app:testDebugUnitTest :app:testReleaseUnitTest
 node --test tools/adb-config.test.mjs
 ```
 
-The helper sets project-local Gradle and Android user directories, uses JDK 17, and passes `--no-daemon`. With your own JDK 17 and SDK setup, use `./gradlew test` or `gradlew.bat test`. Output APKs: `app/build/outputs/apk/slim/debug/app-slim-debug.apk` and `app/build/outputs/apk/full/debug/app-full-debug.apk`. The development APK uses a local debug key and is not a public release build.
+The helper sets project-local Gradle and Android user directories, uses JDK 17, and passes `--no-daemon`. With your own JDK 17 and SDK setup, use `./gradlew --no-daemon test` or `gradlew.bat --no-daemon test`. The debug APK is `app/build/outputs/apk/debug/app-debug.apk`; it uses a local debug key and is not a public release build.
 
-## Build flavors
-
-| Flavor | Task | Contents |
-| --- | --- | --- |
-| `slim` | `:app:assembleSlimRelease` | No model. About 56 MB. Needs no model files to build or test. |
-| `full` | `:app:assembleFullRelease` | Bundles the Qwen3-ASR 0.6B files as uncompressed assets. About 1 GB. |
-
-The `full` flavor reads the model from `.local/models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25` (see "Install the speech model" for the download), or from another folder given by `-PmimosaModelDir=<dir>` or the `MIMOSA_MODEL_DIR` environment variable. The build fails if any of the six runtime files is missing or has the wrong size. `test_wavs` and `README.md` are not packaged. Never commit model files. Run `:app:testSlimDebugUnitTest :app:testFullDebugUnitTest` for unit tests; release APKs are named `mimosa-<version>-arm64-v8a.apk` (slim) and `mimosa-<version>-arm64-v8a-full.apk` (full).
+There is one APK, with no model assets. No model files are needed to build or run unit tests. Run `:app:testDebugUnitTest :app:testReleaseUnitTest` to exercise subtitle logic, archive verification and the resumable downloader against an embedded local HTTP server. Release artifacts are named `mimosa-<version>-arm64-v8a.apk` and `SHA256SUMS.txt`. Never commit model files.
 
 ## Sign a release
 
-`assembleSlimDebug` and the unit tests never need signing material. `:app:assembleSlimRelease` and `:app:assembleFullRelease` sign the APK only when `MIMOSA_SIGNING_STORE_FILE` is set; without it the release APK is unsigned. Keep the PKCS12 keystore and its passwords outside the repository and pass them through the environment of the Gradle process:
+`assembleDebug` and the unit tests never need signing material. `:app:assembleRelease` signs the APK only when `MIMOSA_SIGNING_STORE_FILE` is set; without it the release APK is unsigned. Keep the PKCS12 keystore and its passwords outside the repository and pass them through the environment of the Gradle process:
 
 | Variable | Meaning |
 | --- | --- |
@@ -54,13 +47,15 @@ Every device helper requires an explicit serial through `ANDROID_SERIAL` or `--s
 ```powershell
 $env:ANDROID_SERIAL = 'YOUR_DEVICE_SERIAL'
 node tools/adb.mjs get-state
-node tools/adb.mjs install -r app/build/outputs/apk/slim/debug/app-slim-debug.apk
+node tools/adb.mjs install -r app/build/outputs/apk/debug/app-debug.apk
 node tools/adb.mjs shell am start -n dev.nekoium.mimosa/.MainActivity
 ```
 
 The helpers resolve `adb` from `PATH`. Set `ADB_PATH` to the full executable path if it is not on `PATH`. `--serial` overrides `ANDROID_SERIAL`; for example, `node tools/capture.mjs --serial YOUR_DEVICE_SERIAL editor`. These rules apply to `adb.mjs`, `capture.mjs`, `device-test.mjs`, `install-model.mjs`, and `measure.mjs`.
 
 ## Install the speech model
+
+In the app, choose **Download speech model** for a resumable in-app download from the official Sherpa-ONNX release, or **Import model from file** for an existing archive without Internet. Both paths verify all six files. The following developer-only path installs directly into a debug build:
 
 ```powershell
 node tools/download.mjs https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2 .local/downloads/model.tar.bz2
@@ -76,7 +71,9 @@ Install and open the debug app before installing the model. The installer requir
 
 Native verification uses ADB, UIAutomator, and screenshots. `node tools/measure.mjs <phase>` samples app PSS, battery temperature, and system thermal status every 10 seconds for 15 minutes. Battery temperature is not a CPU temperature measurement. Validate output videos with `ffprobe` and a complete `ffmpeg -v error -xerror -err_detect explode -i <video> -f null -` decode. Keep private evidence under `.local/evidence`.
 
-The application manifest omits INTERNET. Inspect the installed package permissions and merged manifest when changing dependencies or network behavior.
+The application manifest requests INTERNET only for the user-initiated model download. Recordings, audio, and transcripts never leave the device. Inspect installed permissions and the merged manifest when changing dependencies or network behavior.
+
+`ModelSetupDeviceTest` is an opt-in acceptance test for an installation without a model. Push a synthetic spoken clip to the app's external files as `v003-synthetic.mp4`, then run that class explicitly. It checks setup choices, real download pause/resume, verified installation and temporary archive deletion, preserved project data, actual local recognition, and a decoded export. It deletes its source fixture and public export. On a signed release, sign the instrumentation APK with the same release key before installing it. Keep screenshots and generated evidence private. For a slow phone network, `-e downloadProxyPort <port>` routes only the instrumented process through an HTTP proxy forwarded with `adb reverse`; HTTPS still uses the official URL and normal certificate validation, and the test restores its previous proxy selector afterward. `-e syntheticOnly true` reruns recognition and export with an already-installed model and a fresh synthetic fixture.
 
 The native acceptance harness needs a separately supplied spoken-vlog fixture: first import and transcribe a test recording, build `:app:assembleDebugAndroidTest`, install the test APK with `node tools/adb.mjs install -r -t <test-apk>`, and run `node tools/device-test.mjs`. Read `DeviceWorkflowTest.kt` for its transcript assertions before choosing a fixture. It edits the first segment, exports A and B, reopens the saved project, and exports a final version. It changes the active test project and removes its own marked public exports. Private recordings are not included in this repository.
 

@@ -1,6 +1,6 @@
 # Third-party notices
 
-Mimosa's own source code is licensed under the [MIT License](LICENSE). The speech runtime (Sherpa-ONNX) and the Qwen3-ASR 0.6B model weights are licensed under the Apache License 2.0, which applies to them wherever they are distributed, including the `full` APK that bundles the model files. The MIT license does not relicense model weights or dependencies.
+Mimosa's own source code is licensed under the [MIT License](LICENSE). The speech runtime (Sherpa-ONNX) and the Qwen3-ASR 0.6B model weights are licensed under the Apache License 2.0. The MIT license does not relicense model weights or dependencies.
 
 ## Attribution
 
@@ -8,7 +8,7 @@ Mimosa's own source code is licensed under the [MIT License](LICENSE). The speec
 - **Qwen3-ASR-onnx**: ONNX export of Qwen3-ASR by Wasser1462 (zengshuishui), https://github.com/Wasser1462/Qwen3-ASR-onnx and https://modelscope.cn/models/zengshuishui/Qwen3-ASR-onnx. Sherpa-ONNX distributes the INT8 conversion used here (`sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25`).
 - **Sherpa-ONNX**: © k2-fsa authors, Apache License 2.0. https://github.com/k2-fsa/sherpa-onnx
 
-The `full` APK contains six model files unmodified from the Sherpa-ONNX release archive: `conv_frontend.onnx`, `encoder.int8.onnx`, `decoder.int8.onnx`, and `tokenizer/{merges.txt,tokenizer_config.json,vocab.json}`. The `slim` APK does not contain them. Short copies of the upstream license texts ship inside both APKs under assets `licenses/` and in [docs/licenses](docs/licenses).
+The APK does not bundle model weights. Users choose either an in-app download of the open-source Qwen3-ASR 0.6B archive from the [official Sherpa-ONNX release](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2), or local file import without Internet. Internet permission is used only for that user-initiated model download, including GitHub's release-asset CDN; recordings, audio, and transcripts never leave the device. Installation verifies the size and SHA-256 of six unmodified files: `conv_frontend.onnx`, `encoder.int8.onnx`, `decoder.int8.onnx`, and `tokenizer/{merges.txt,tokenizer_config.json,vocab.json}`. Copies of upstream license texts ship inside the APK under assets `licenses/` and in [docs/licenses](docs/licenses).
 
 ## Components
 

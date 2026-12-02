@@ -6,6 +6,9 @@ import android.net.Uri
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -19,9 +22,10 @@ class Session(application: Application) : AndroidViewModel(application) {
     var output by mutableStateOf<Uri?>(null); private set
     var aspectRatio by mutableFloatStateOf(9f / 16f); private set
     var modelReady by mutableStateOf(false); private set
+    private var modelJob: Job? = null
     private val context get() = getApplication<Application>()
     init {
-        modelReady = BuildConfig.BUNDLED_MODEL || ModelImport.isReady(context.filesDir)
+        modelReady = ModelImport.isReady(context.filesDir)
         runCatching { Projects.load(context) }.onSuccess { project = it }.onFailure { error = "Couldn't open the transcript" }
         project?.let { readAspect(it.source) }
     }
@@ -36,23 +40,46 @@ class Session(application: Application) : AndroidViewModel(application) {
             aspectRatio = size.first.toFloat() / size.second
         } catch (_: Exception) { error = "Couldn't open the video" } finally { retriever.release() }
     }
-    fun importModel(uri: Uri) {
+    fun downloadModel() = prepareModel(null)
+    fun importModel(uri: Uri) = prepareModel(uri)
+    fun pauseModel() { modelJob?.cancel() }
+
+    private fun prepareModel(uri: Uri?) {
         if (stage.isNotEmpty()) return
-        stage = "Importing model…"; progress = 0f; error = null
-        viewModelScope.launch {
+        stage = if (uri == null) "Downloading model…" else "Importing model…"
+        progress = 0f; error = null
+        modelJob = viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) {
-                    var last = -1
-                    val input = context.contentResolver.openInputStream(uri) ?: throw ModelImportException("Couldn't read the file")
-                    input.use { ModelImport.install(it, context.filesDir) { value ->
+                    val worker = coroutineContext
+                    var lastStage = ""
+                    var lastPercent = -1
+                    val update: (String, Float) -> Unit = { label, value ->
+                        worker.ensureActive()
                         val percent = (value * 100).toInt()
-                        if (percent != last) { last = percent; viewModelScope.launch { progress = value } }
-                    } }
+                        if (label != lastStage || percent != lastPercent) {
+                            lastStage = label; lastPercent = percent
+                            viewModelScope.launch { stage = label; progress = value }
+                        }
+                    }
+                    if (uri == null) ModelDownload.install(context.filesDir,
+                        checkCancelled = { worker.ensureActive() }, progress = update)
+                    else {
+                        val input = context.contentResolver.openInputStream(uri) ?: throw ModelImportException("Couldn't read the file")
+                        input.use { ModelImport.install(it, context.filesDir) { value -> update("Importing model…", value) } }
+                        ModelDownload.archive(context.filesDir).delete()
+                    }
                 }
-                modelReady = BuildConfig.BUNDLED_MODEL || ModelImport.isReady(context.filesDir)
+                modelReady = ModelImport.isReady(context.filesDir)
+            } catch (_: CancellationException) {
+                // Keep the archive for the next Download tap; extraction cleans its own staging folder.
             } catch (failure: Exception) {
-                error = "Couldn't import the model. Choose the Qwen3-ASR 0.6B archive."
-            } finally { stage = "" }
+                error = if (uri == null) "Couldn't download the model. Tap Download speech model to retry."
+                    else "Couldn't import the model. Choose the Qwen3-ASR 0.6B archive."
+            } finally {
+                modelReady = ModelImport.isReady(context.filesDir)
+                stage = ""; modelJob = null
+            }
         }
     }
     fun report(message: String) { error = message }

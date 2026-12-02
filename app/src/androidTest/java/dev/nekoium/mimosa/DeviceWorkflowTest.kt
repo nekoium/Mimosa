@@ -28,7 +28,7 @@ class DeviceWorkflowTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val device = UiDevice.getInstance(instrumentation)
-        assertEquals(PackageManager.PERMISSION_DENIED, context.packageManager.checkPermission("android.permission.INTERNET", context.packageName))
+        assertEquals(PackageManager.PERMISSION_GRANTED, context.packageManager.checkPermission("android.permission.INTERNET", context.packageName))
         assertEquals("Mimosa",context.packageManager.getApplicationLabel(context.applicationInfo).toString())
         val original = Projects.load(context) ?: error("Import and transcribe the real vlog before this test")
         assertTrue(original.segments.any { it.text.contains("MVP") && it.text.contains("available") })
@@ -120,6 +120,6 @@ class DeviceWorkflowTest {
         }
         File(evidence,"device-workflow.json").writeText(JSONObject().put("status","passed")
             .put("source",saved.source).put("revision",saved.revision).put("exports",records)
-            .put("internetPermission","denied").put("reopenedText",clean).toString(2))
+            .put("internetPermission","granted-model-download-only").put("reopenedText",clean).toString(2))
     }
 }
