@@ -19,15 +19,24 @@ node tools/download.mjs https://jitpack.io/com/github/k2-fsa/sherpa-onnx/1.12.34
 Set `sdk.dir` in ignored `local.properties` to your Android SDK. Then:
 
 ```powershell
-node tools/build.mjs :app:assembleDebug test
+node tools/build.mjs :app:assembleSlimDebug test
 node --test tools/adb-config.test.mjs
 ```
 
-The helper sets project-local Gradle and Android user directories, uses JDK 17, and passes `--no-daemon`. With your own JDK 17 and SDK setup, use `./gradlew test` or `gradlew.bat test`. Output APK: `app/build/outputs/apk/debug/app-debug.apk`. The development APK uses a local debug key and is not a public release build.
+The helper sets project-local Gradle and Android user directories, uses JDK 17, and passes `--no-daemon`. With your own JDK 17 and SDK setup, use `./gradlew test` or `gradlew.bat test`. Output APKs: `app/build/outputs/apk/slim/debug/app-slim-debug.apk` and `app/build/outputs/apk/full/debug/app-full-debug.apk`. The development APK uses a local debug key and is not a public release build.
+
+## Build flavors
+
+| Flavor | Task | Contents |
+| --- | --- | --- |
+| `slim` | `:app:assembleSlimRelease` | No model. About 56 MB. Needs no model files to build or test. |
+| `full` | `:app:assembleFullRelease` | Bundles the Qwen3-ASR 0.6B files as uncompressed assets. About 1 GB. |
+
+The `full` flavor reads the model from `.local/models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25` (see "Install the speech model" for the download), or from another folder given by `-PmimosaModelDir=<dir>` or the `MIMOSA_MODEL_DIR` environment variable. The build fails if any of the six runtime files is missing or has the wrong size. `test_wavs` and `README.md` are not packaged. Never commit model files. Run `:app:testSlimDebugUnitTest :app:testFullDebugUnitTest` for unit tests; release APKs are named `mimosa-<version>-arm64-v8a.apk` (slim) and `mimosa-<version>-arm64-v8a-full.apk` (full).
 
 ## Sign a release
 
-`assembleDebug` and the unit tests never need signing material. `:app:assembleRelease` signs the APK only when `MIMOSA_SIGNING_STORE_FILE` is set; without it the release APK is unsigned. Keep the PKCS12 keystore and its passwords outside the repository and pass them through the environment of the Gradle process:
+`assembleSlimDebug` and the unit tests never need signing material. `:app:assembleSlimRelease` and `:app:assembleFullRelease` sign the APK only when `MIMOSA_SIGNING_STORE_FILE` is set; without it the release APK is unsigned. Keep the PKCS12 keystore and its passwords outside the repository and pass them through the environment of the Gradle process:
 
 | Variable | Meaning |
 | --- | --- |
@@ -45,7 +54,7 @@ Every device helper requires an explicit serial through `ANDROID_SERIAL` or `--s
 ```powershell
 $env:ANDROID_SERIAL = 'YOUR_DEVICE_SERIAL'
 node tools/adb.mjs get-state
-node tools/adb.mjs install -r app/build/outputs/apk/debug/app-debug.apk
+node tools/adb.mjs install -r app/build/outputs/apk/slim/debug/app-slim-debug.apk
 node tools/adb.mjs shell am start -n dev.nekoium.mimosa/.MainActivity
 ```
 

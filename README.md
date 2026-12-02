@@ -16,9 +16,16 @@ Both screenshots come from a synthetic 10-second demo clip that was transcribed 
 
 ## Get started
 
-Mimosa needs **Android 10 or later** and an **arm64-v8a** phone. Download [version 0.0.1](https://github.com/nekoium/Mimosa/releases/tag/v0.0.1) and install `mimosa-0.0.1-arm64-v8a.apk`. Compare it with `SHA256SUMS.txt` from the same release before you install.
+Mimosa needs **Android 10 or later** and an **arm64-v8a** phone. Download [version 0.0.2](https://github.com/nekoium/Mimosa/releases/tag/v0.0.2) and pick one APK. Compare it with `SHA256SUMS.txt` from the same release before you install.
 
-The speech model is not in the APK. It occupies about **987 MB**, so keep enough free space for the archive and the imported copy. Set it up once in the app:
+| APK | Size | Speech model |
+| --- | --- | --- |
+| `mimosa-0.0.2-arm64-v8a-full.apk` | about 1 GB | Included. Install, open, and tap **Import video**. |
+| `mimosa-0.0.2-arm64-v8a.apk` | about 56 MB | Import it once in the app (steps below). |
+
+The full APK reads the model straight from the installed app, so it takes no extra storage beyond the APK itself. Both APKs share one app ID and signing key. Updating from the slim APK to the full one keeps its imported model copy (about **987 MB**) until you clear the app's storage.
+
+With the slim APK, set up the model once in the app:
 
 1. Tap **Download speech model**. Your browser downloads `sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2` from the official Sherpa-ONNX release.
 2. Return to Mimosa, tap **Import model**, and choose that file. Mimosa checks every file and installs it. You can delete the archive afterward.
@@ -32,12 +39,14 @@ Install JDK 17, Android SDK platform 36 with build tools 36.0.0, and Node.js. Gr
 Gradle expects the Sherpa-ONNX 1.12.34 Android library at `.local/downloads/sherpa.aar`. It is not in the repository. Download it as described in CONTRIBUTING.md and set `sdk.dir` in your own `local.properties`.
 
 ```powershell
-node tools/build.mjs :app:assembleDebug test
+node tools/build.mjs :app:assembleSlimDebug test
 $env:ANDROID_SERIAL = 'YOUR_DEVICE_SERIAL'
-node tools/adb.mjs install -r app/build/outputs/apk/debug/app-debug.apk
+node tools/adb.mjs install -r app/build/outputs/apk/slim/debug/app-slim-debug.apk
 ```
 
-Debug builds can also take the model from your computer, which skips the in-app import. Open the app once, then run:
+The `full` flavor needs the six model files on your computer (see [CONTRIBUTING.md](CONTRIBUTING.md)): `node tools/build.mjs :app:assembleFullDebug`.
+
+Slim debug builds can also take the model from your computer, which skips the in-app import. Open the app once, then run:
 
 ```powershell
 node tools/model-manifest.mjs
@@ -77,4 +86,4 @@ Everything happens on your phone. The app does not request Internet permission, 
 
 ## License
 
-Mimosa is available under the [MIT License](LICENSE). The Qwen model, speech runtime, and Android dependencies keep their own licenses; see [third-party notices](docs/third-party-notices.md).
+Mimosa is available under the [MIT License](LICENSE). The Qwen3-ASR model weights and the Sherpa-ONNX runtime are Apache-2.0, and other dependencies keep their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.md).

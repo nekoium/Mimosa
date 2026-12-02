@@ -21,7 +21,7 @@ class Session(application: Application) : AndroidViewModel(application) {
     var modelReady by mutableStateOf(false); private set
     private val context get() = getApplication<Application>()
     init {
-        modelReady = ModelImport.isReady(context.filesDir)
+        modelReady = BuildConfig.BUNDLED_MODEL || ModelImport.isReady(context.filesDir)
         runCatching { Projects.load(context) }.onSuccess { project = it }.onFailure { error = "Couldn't open the transcript" }
         project?.let { readAspect(it.source) }
     }
@@ -49,7 +49,7 @@ class Session(application: Application) : AndroidViewModel(application) {
                         if (percent != last) { last = percent; viewModelScope.launch { progress = value } }
                     } }
                 }
-                modelReady = ModelImport.isReady(context.filesDir)
+                modelReady = BuildConfig.BUNDLED_MODEL || ModelImport.isReady(context.filesDir)
             } catch (failure: Exception) {
                 error = "Couldn't import the model. Choose the Qwen3-ASR 0.6B archive."
             } finally { stage = "" }

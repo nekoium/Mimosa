@@ -15,18 +15,22 @@ object Asr {
     fun transcribe(context: Context, uri: Uri, progress: (Float) -> Unit): List<Segment> {
         val clock = SystemClock.elapsedRealtime()
         val samples = Audio.decode(context, uri)
-        val dir = File(context.filesDir, MODEL)
-        require(ModelImport.isReady(context.filesDir)) { "Speech model files are missing" }
+        val bundled = BuildConfig.BUNDLED_MODEL
+        // Bundled files are read straight from the APK's assets; imported files live in filesDir.
+        val dir = if (bundled) null else File(context.filesDir, MODEL)
+        require(bundled || ModelImport.isReady(context.filesDir)) { "Speech model files are missing" }
+        fun model(path: String) = if (dir == null) "$MODEL/$path" else File(dir, path).path
         val config = OfflineRecognizerConfig(modelConfig = OfflineModelConfig(
             qwen3Asr = OfflineQwen3AsrModelConfig(
-                convFrontend = File(dir, "conv_frontend.onnx").path,
-                encoder = File(dir, "encoder.int8.onnx").path,
-                decoder = File(dir, "decoder.int8.onnx").path,
-                tokenizer = File(dir, "tokenizer").path,
+                convFrontend = model("conv_frontend.onnx"),
+                encoder = model("encoder.int8.onnx"),
+                decoder = model("decoder.int8.onnx"),
+                tokenizer = model("tokenizer"),
                 maxNewTokens = 256,
             ), numThreads = 3, debug = false, provider = "cpu"))
-        val recognizer = OfflineRecognizer(config = config)
+        val recognizer = if (bundled) OfflineRecognizer(assetManager = context.assets, config = config) else OfflineRecognizer(config = config)
         val loaded = SystemClock.elapsedRealtime()
+        val loadedPssKb = Debug.MemoryInfo().also { Debug.getMemoryInfo(it) }.totalPss
         val segments = mutableListOf<Segment>()
         val measurements = JSONArray()
         try {
@@ -50,7 +54,9 @@ object Asr {
         } finally { recognizer.release() }
         File(context.getExternalFilesDir(null), "asr-evidence.json").writeText(JSONObject()
             .put("model", MODEL).put("runtime", "sherpa-onnx 1.12.34 / ONNX Runtime CPU arm64")
-            .put("audioSeconds", samples.size / 16000.0).put("decodeAndLoadMs", loaded - clock)
+            .put("audioSeconds", samples.size / 16000.0).put("bundled", bundled).put("decodeAndLoadMs", loaded - clock).put("loadedPssKb", loadedPssKb)
+            .put("privateFilesBytes", context.filesDir.walkTopDown().filter { it.isFile }.sumOf { it.length() })
+            .put("privateModelPresent", File(context.filesDir, MODEL).exists())
             .put("totalMs", SystemClock.elapsedRealtime() - clock).put("segments", measurements).toString(2))
         return segments
     }
