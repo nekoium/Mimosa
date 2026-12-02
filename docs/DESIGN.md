@@ -12,7 +12,7 @@ Recordings, decoded audio, and transcripts never leave the device. The manifest 
 
 ### Model setup
 
-Mimosa ships as one APK: `mimosa-0.0.3-arm64-v8a.apk`, about 56 MB, with application ID `dev.nekoium.mimosa`, version code 3, and version name `0.0.3`. No model files are packaged. The recognizer loads verified model files from `filesDir` via `ModelImport`. Updating preserves an existing model directory and saved project; an installation whose previous APK contained its only model copy needs setup after the update, without deleting its project.
+Mimosa ships as one APK: `mimosa-0.0.2-arm64-v8a.apk`, about 56 MB, with application ID `dev.nekoium.mimosa`, version code 2, and version name `0.0.2`. No model files are packaged. The recognizer loads verified model files from `filesDir` via `ModelImport`. Updating preserves an existing model directory and saved project; an installation whose previous APK contained its only model copy needs setup after the update, without deleting its project.
 
 The launcher uses transparent `ic_launcher.png` mipmaps at 48, 72, 96, 144 and 192 pixels, rendered directly from `assets/mimosa.svg`. Like Allium, the manifest sets only `android:icon`, with no adaptive icon or separate `roundIcon`; the flower fills about 88% of the canvas rather than an adaptive safe circle. A launcher may still apply its own legacy-icon treatment.
 

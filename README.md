@@ -16,7 +16,7 @@ Both screenshots come from a synthetic 10-second demo clip that was transcribed 
 
 ## Get started
 
-Mimosa needs **Android 10 or later** and an **arm64-v8a** phone. Download [version 0.0.3](https://github.com/nekoium/Mimosa/releases/tag/v0.0.3): `mimosa-0.0.3-arm64-v8a.apk` (about 56 MB). Compare it with `SHA256SUMS.txt` from the same release before you install.
+Mimosa needs **Android 10 or later** and an **arm64-v8a** phone. Download [version 0.0.2](https://github.com/nekoium/Mimosa/releases/tag/v0.0.2): `mimosa-0.0.2-arm64-v8a.apk` (about 56 MB). Compare it with `SHA256SUMS.txt` from the same release before you install.
 
 Set up the speech model once, with either option:
 

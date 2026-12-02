@@ -56,11 +56,11 @@ class ModelSetupDeviceTest {
         assertTrue(device.hasObject(By.text("Import model from file")))
         assertTrue(device.hasObject(By.desc("Model file help")))
         assertFalse(device.hasObject(By.text("Download in browser")))
-        assertTrue(device.takeScreenshot(File(evidence, "v003-setup.png")))
+        assertTrue(device.takeScreenshot(File(evidence, "v002-setup.png")))
         device.findObject(By.desc("Model file help")).click()
         assertTrue(device.wait(Until.hasObject(By.text("Download in browser")), 5000))
         assertTrue(device.hasObject(By.textContains("~879 MB")))
-        assertTrue(device.takeScreenshot(File(evidence, "v003-model-help.png")))
+        assertTrue(device.takeScreenshot(File(evidence, "v002-model-help.png")))
         device.click(device.displayWidth / 2, 160)
         assertTrue(device.wait(Until.gone(By.text("Download in browser")), 5000))
         device.findObject(By.desc("Model file help")).click()
@@ -73,14 +73,14 @@ class ModelSetupDeviceTest {
         val deadline = SystemClock.elapsedRealtime() + 60000
         while (part.length() < 1_000_000 && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(250)
         assertTrue("Real model download did not start", part.length() > 0)
-        assertTrue(device.takeScreenshot(File(evidence, "v003-downloading.png")))
+        assertTrue(device.takeScreenshot(File(evidence, "v002-downloading.png")))
         device.findObject(By.text("Pause")).click()
         assertTrue(device.wait(Until.hasObject(By.text("Download speech model")), 20000))
         val pausedBytes = part.length()
         assertTrue(pausedBytes > 0)
         SystemClock.sleep(1000)
         assertEquals(pausedBytes, part.length())
-        assertTrue(device.takeScreenshot(File(evidence, "v003-paused.png")))
+        assertTrue(device.takeScreenshot(File(evidence, "v002-paused.png")))
         device.findObject(By.text("Download speech model")).click()
         assertTrue(device.wait(Until.hasObject(By.text("Downloading model…")), 10000))
         val installDeadline = SystemClock.elapsedRealtime() + 20 * 60_000
@@ -88,7 +88,7 @@ class ModelSetupDeviceTest {
         while (!ModelImport.isReady(context.filesDir) && SystemClock.elapsedRealtime() < installDeadline) {
             if (!importingSeen && device.hasObject(By.text("Importing model…"))) {
                 importingSeen = true
-                device.takeScreenshot(File(evidence, "v003-importing.png"))
+                device.takeScreenshot(File(evidence, "v002-importing.png"))
             }
             if (device.hasObject(By.text("Couldn't download the model. Tap Download speech model to retry.")))
                 error("Download failed; inspect network and app state")
@@ -98,7 +98,7 @@ class ModelSetupDeviceTest {
         SystemClock.sleep(2000)
         assertFalse(part.exists())
         assertFalse(device.hasObject(By.text("Download speech model")))
-        assertTrue(device.takeScreenshot(File(evidence, "v003-ready.png")))
+        assertTrue(device.takeScreenshot(File(evidence, "v002-ready.png")))
         assertArrayEquals(projectBefore, File(context.filesDir, "project.json").takeIf { it.exists() }?.readBytes())
 
         verifySyntheticTranscriptionExport(pausedBytes, importingSeen)
@@ -146,7 +146,7 @@ class ModelSetupDeviceTest {
         val context = instrumentation.targetContext
         val evidence = context.getExternalFilesDir(null)!!
         val part = ModelDownload.archive(context.filesDir)
-        val fixture = File(evidence, "v003-synthetic.mp4")
+        val fixture = File(evidence, "v002-synthetic.mp4")
         assertTrue("Push a synthetic spoken video before running", fixture.isFile)
         val segments = Asr.transcribe(context, Uri.fromFile(fixture)) { }
         assertTrue("No real speech recognized", segments.any { it.text.contains("speech", ignoreCase = true) })
@@ -167,9 +167,9 @@ class ModelSetupDeviceTest {
                 assertNotNull(retriever.getFrameAtTime(2_000_000))
             } finally { retriever.release() }
             context.contentResolver.openInputStream(output)!!.use { input ->
-                File(evidence, "v003-export.mp4").outputStream().use { input.copyTo(it) }
+                File(evidence, "v002-export.mp4").outputStream().use { input.copyTo(it) }
             }
-            File(evidence, "v003-acceptance.json").writeText(JSONObject()
+            File(evidence, "v002-acceptance.json").writeText(JSONObject()
                 .put("status", "passed").put("pausedBytes", pausedBytes).put("importStageSeen", importingSeen)
                 .put("archiveDeleted", !part.exists()).put("projectPreserved", true)
                 .put("recognizedText", segments.joinToString(" ") { it.text }).put("exportDecoded", true).toString(2))
