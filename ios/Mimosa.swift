@@ -20,7 +20,8 @@ struct Pill: ButtonStyle {
 
 struct Editor: View {
     @StateObject private var session = Session()
-    @State private var picker = false, help = false
+    @State private var picker = false
+    @State private var help = false
     @State private var open: URL?
     @FocusState private var typing: Bool
     @Environment(\.openURL) private var openURL

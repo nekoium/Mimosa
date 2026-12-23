@@ -71,14 +71,17 @@ struct Captions {
     func image(_ cue: Cue) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            context.cgContext.setLineJoin(.round)
             let style = NSMutableParagraphStyle()
             style.alignment = .center
             for (index, line) in cue.lines.enumerated() {
                 let top = size.height * 1450 / 1920 + CGFloat(index) * font.pointSize * 1.2
-                line.draw(in: CGRect(x: 0, y: top, width: size.width, height: font.lineHeight + 2),
-                          withAttributes: [.font: font, .foregroundColor: UIColor.white,
-                                           .strokeColor: UIColor.black, .strokeWidth: -8, .paragraphStyle: style])
+                // Paint the fill last so the outline cannot cover thin white glyphs.
+                let rect = CGRect(x: 0, y: top, width: size.width, height: font.lineHeight + 2)
+                line.draw(in: rect, withAttributes: [.font: font, .strokeColor: UIColor.black,
+                                                     .strokeWidth: 8, .paragraphStyle: style])
+                line.draw(in: rect, withAttributes: [.font: font, .foregroundColor: UIColor.white, .paragraphStyle: style])
             }
         }
     }

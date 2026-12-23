@@ -31,9 +31,16 @@ mkdir -p .local
 ffmpeg -f lavfi -i 'color=0x205070:s=640x360:r=24:d=6' \
   -f lavfi -i 'flite=text=Hello world. This is a short video about a beautiful flower.:voice=slt' \
   -af apad -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac .local/demo.mp4
+mkdir -p .local/evidence
 bash ios/smoke.sh .local/model.tar.bz2 .local/demo.mp4
-ffprobe -v error -show_entries stream=codec_name,width,height:format=size,duration .local/ios/evidence/result.mp4
-ffmpeg -v error -xerror -err_detect explode -i .local/ios/evidence/result.mp4 -f null -
+node tools/verify-exports.mjs .local/demo.mp4 .local/ios/evidence/result.mp4
+cp -R .local/ios/evidence .local/ios/landscape
+cp .local/evidence/media-validation.json .local/ios/landscape/
+
+# Repeat with a 90° display transform (recent FFmpeg).
+ffmpeg -display_rotation:v:0 90 -i .local/demo.mp4 -c copy .local/portrait.mp4
+bash ios/smoke.sh .local/model.tar.bz2 .local/portrait.mp4
+node tools/verify-exports.mjs .local/portrait.mp4 .local/ios/evidence/result.mp4
 ```
 
-The acceptance script creates and deletes its own iPhone 17 / iOS 26.5 simulator, without opening Simulator.app. Only the separate `smoke` build has test hooks. It checks corrupt archive rejection, verified installation, automatic local recognition, an edit, reopening from disk, export and saved-action invalidation. It retains the synthetic export, editor screenshot and build log in `.local/ios/evidence`. It does not test the live download, external file providers, the share sheet, provisioning, memory limits or sustained performance on hardware. Never supply private media or commit generated evidence.
+The acceptance script creates and deletes its own iPhone 17 / iOS 26.5 simulator, without opening Simulator.app. Only the separate `smoke` build has test hooks. It checks corrupt archive rejection, verified installation, nonempty local recognition, edit persistence after reopening from disk, saved-action invalidation, and full H.264/AAC decoding. It compares decoded pixels to the edited caption’s white glyphs and checks for audible PCM. The fixture should contain speech, be at least one second long and have a dark background. The script retains the synthetic export, editor screenshot, `stages.log` and `build.log` in `.local/ios/evidence`. `tools/verify-exports.mjs` can run separately on a machine with Node and FFmpeg; it strictly decodes both tracks, checks size, duration, geometry and codecs, and writes gain and hash measurements to `.local/evidence/media-validation.json`. It does not test the live download, external file providers, the share sheet, provisioning, memory limits or sustained performance on hardware. Never supply private media or commit generated evidence.

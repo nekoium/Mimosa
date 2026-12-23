@@ -39,8 +39,8 @@ for scale in 2 3; do
     --out "$app/Flower@${scale}x.png" >/dev/null
 done
 sdkroot=$(xcrun --sdk "$sdk" --show-sdk-path)
-xcrun clang -isysroot "$sdkroot" -target "$target" -O2 -I "$runtime/sherpa-onnx.xcframework/Headers" -c ios/Native.c -o "$out/Native.o"
-xcrun swiftc -sdk "$sdkroot" -target "$target" -swift-version 5 -enable-bare-slash-regex \
+xcrun --sdk "$sdk" clang -isysroot "$sdkroot" -target "$target" -O2 -I "$runtime/sherpa-onnx.xcframework/Headers" -c ios/Native.c -o "$out/Native.o"
+xcrun --sdk "$sdk" swiftc -sdk "$sdkroot" -target "$target" -swift-version 5 -enable-bare-slash-regex \
   -module-cache-path "$CLANG_MODULE_CACHE_PATH" -import-objc-header ios/Native.h "${flags[@]}" \
   ios/*.swift "$out/Native.o" "$sherpa/libsherpa-onnx.a" "$ort/onnxruntime.a" \
   -lc++ -lbz2 -framework Accelerate -framework CoreML -o "$app/Mimosa"

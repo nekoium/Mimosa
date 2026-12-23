@@ -5,9 +5,11 @@ cd "$(dirname "$0")/.."
 [[ -f ${1:?model.tar.bz2} && -f ${2:?synthetic.mp4} ]]
 base="$PWD/.local/ios"
 mkdir -p "$base/evidence"
-bash ios/build.sh smoke >"$base/evidence/build.log" 2>&1
+: > "$base/evidence/stages.log"
+bash ios/build.sh smoke >"$base/evidence/build.log" 2>&1 || { tail -40 "$base/evidence/build.log" >&2; exit 1; }
 id=$(xcrun simctl create "Mimosa-smoke-$$" com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-26-5)
 cleanup() {
+  if [[ -n ${docs:-} && -f $docs/stages.log ]]; then cp "$docs/stages.log" "$base/evidence/stages.log" || true; fi
   xcrun simctl shutdown "$id" || true
   xcrun simctl delete "$id"
 }
@@ -23,13 +25,13 @@ cp "$2" "$docs/demo.mp4"
 xcrun simctl launch "$id" "$bundle" --synthetic >/dev/null
 previous=''
 for ((i=0; i<300; i++)); do
-  state=$(head -c 80 "$docs/state" 2>/dev/null || true)
-  if [[ $state != "$previous" ]]; then echo "$state"; previous="$state"; fi
+  state=$(head -c 160 "$docs/state" 2>/dev/null || true)
+  if [[ $state != "$previous" ]]; then echo "$state" | tee -a "$base/evidence/stages.log"; previous="$state"; fi
   case "$state" in
-    PASS) cp "$docs/result.mp4" "$base/evidence/"; xcrun simctl io "$id" screenshot "$base/evidence/editor.png"; exit 0 ;;
+    'PASS frames='*) test -s "$docs/result.mp4"; cp "$docs/result.mp4" "$base/evidence/"; xcrun simctl io "$id" screenshot "$base/evidence/editor.png"; exit 0 ;;
     FAIL*) exit 1 ;;
   esac
   sleep 2
 done
-echo 'Timed out' >&2
+echo "Timed out at stage: ${previous:-launch}" | tee -a "$base/evidence/stages.log" >&2
 exit 1
