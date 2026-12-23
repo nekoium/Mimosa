@@ -6,6 +6,8 @@ Mimosa adds subtitles to your spoken vlogs on your Android phone. Import a recor
 
 Speech recognition runs on the device with Qwen3-ASR 0.6B. Your recordings, audio, and transcripts never leave the phone. Internet permission is used only if you choose to download the speech model inside the app.
 
+For the native iPhone client, see [iOS build and verification](ios/README.md). The download and installation instructions below are for Android.
+
 ## See it in use
 
 Both screenshots come from a synthetic 10-second demo clip that was transcribed on a phone. The first shows the transcript after editing; the second shows the finished export.
