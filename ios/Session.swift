@@ -27,14 +27,14 @@ import SwiftUI
             let path = folder.appendingPathComponent("project.json")
             if fm.fileExists(atPath: path.path) {
                 let stored = try JSONDecoder().decode(Project.self, from: Data(contentsOf: path))
-                try open(stored)
+                open(stored, size: try Movie(stored.video(in: root)).size)
             }
         } catch { message = "Couldn’t open the saved project" }
     }
 
-    private func open(_ value: Project) throws {
+    private func open(_ value: Project, size: CGSize) {
         let url = value.video(in: root)
-        size = try Movie(url).size
+        self.size = size
         player = AVPlayer(url: url)
         project = value
         saved = nil
@@ -59,14 +59,7 @@ import SwiftUI
         do {
             if source == nil {
                 let update = begin("Downloading model…")
-                let download = Task.detached {
-                    let resuming = partial.bytes > 0
-                    do { try await Transfer(file: partial, progress: update).run() }
-                    catch Failure.transfer where resuming && partial.bytes == 0 {
-                        try Task.checkCancellation()
-                        try await Transfer(file: partial, progress: update).run()
-                    }
-                }
+                let download = Task.detached { try await Transfer.download(file: partial, progress: update) }
                 job = download
                 try await download.value
                 if download.isCancelled { throw CancellationError() }
@@ -93,16 +86,16 @@ import SwiftUI
         let root = root, name = "video-\(UUID().uuidString).mp4"
         let target = root.appendingPathComponent(name)
         do {
-            try await Task.detached {
+            let dimensions = try await Task.detached {
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                 try fm.copyItem(at: url, to: target)
-                _ = try Movie(target)
+                return try Movie(target).size
             }.value
             let previous = project?.video(in: root)
             let next = Project(source: name)
             try next.save(in: root)
-            try open(next)
+            open(next, size: dimensions)
             if let previous, previous.lastPathComponent.hasPrefix("video-") { try? fm.removeItem(at: previous) }
         } catch {
             try? fm.removeItem(at: target)

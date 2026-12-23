@@ -1,6 +1,5 @@
 import SwiftUI
 import AVKit
-import QuickLook
 import UniformTypeIdentifiers
 
 @main struct Mimosa: App {
@@ -22,7 +21,7 @@ struct Editor: View {
     @StateObject private var session = Session()
     @State private var picker = false
     @State private var help = false
-    @State private var open: URL?
+    @State private var showExport = false
     @FocusState private var typing: Bool
     @Environment(\.openURL) private var openURL
     private var busy: Bool { !session.status.isEmpty }
@@ -61,7 +60,9 @@ struct Editor: View {
         }
         .foregroundStyle(Color(red: 32/255, green: 44/255, blue: 56/255)).tint(accent)
         .background(Color(red: 247/255, green: 248/255, blue: 250/255).ignoresSafeArea())
-        .quickLookPreview($open)
+        .fullScreenCover(isPresented: $showExport) {
+            if let saved = session.saved { ExportPreview(url: saved) }
+        }
         .fileImporter(isPresented: $picker, allowedContentTypes: session.ready ? [.movie] : [.item]) { result in
             switch result {
             case .success(let url): Task {
@@ -127,6 +128,7 @@ struct Editor: View {
                             }.font(.caption.monospacedDigit()).foregroundStyle(muted).frame(minHeight: 44)
                             TextField("Caption", text: Binding(get: { project.segments[index].text },
                                 set: { session.edit(index, $0) }), axis: .vertical)
+                                .accessibilityIdentifier("segment-\(index)")
                                 .focused($typing).font(.system(size: 17)).lineSpacing(7).padding(.vertical, 12)
                         }
                     }
@@ -135,11 +137,30 @@ struct Editor: View {
             if let saved = session.saved {
                 HStack(spacing: 20) {
                     Text("Video saved"); Spacer()
-                    Button("Open") { open = saved }
+                    Button("Open") { session.player.pause(); showExport = true }
                     ShareLink("Share", item: saved)
                 }.font(.subheadline).frame(height: 54)
             }
         }.padding(.horizontal, 20)
+    }
+}
+
+private struct ExportPreview: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var player: AVPlayer
+
+    init(url: URL) { _player = State(initialValue: AVPlayer(url: url)) }
+
+    var body: some View {
+        VStack {
+            HStack {
+                Spacer()
+                Button("Done") { dismiss() }.padding()
+            }
+            VideoPlayer(player: player).accessibilityIdentifier("export-preview")
+        }
+        .background(.black).tint(.white)
+        .onDisappear { player.pause() }
     }
 }
 

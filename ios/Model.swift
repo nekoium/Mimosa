@@ -6,7 +6,8 @@ typealias ProgressHandler = @Sendable (Double) -> Void
 let fm = FileManager.default
 
 extension URL {
-    var bytes: Int { (try? resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0 }
+    // URL resource values may be cached across retries while the same file grows.
+    var bytes: Int { (try? fm.attributesOfItem(atPath: path)[.size] as? NSNumber)?.intValue ?? 0 }
 }
 
 struct Model: Decodable {
@@ -92,7 +93,10 @@ struct Model: Decodable {
 
 // A serial session delegate streams the archive into private storage; no opaque resume data.
 final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
-    static let total = 878_702_423
+    static let archiveBytes = 878_702_423
+    private let total: Int
+    private let configuration: URLSessionConfiguration
+    private let source: URL
     private let file: URL
     private let progress: ProgressHandler
     private var handle: FileHandle?
@@ -102,18 +106,35 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private var started = false
     private var completion: CheckedContinuation<Void, Error>?
 
-    init(file: URL, progress: @escaping ProgressHandler) {
+    private init(file: URL, total: Int, configuration: URLSessionConfiguration, source: URL, progress: @escaping ProgressHandler) {
         self.file = file
+        self.total = total
+        self.configuration = configuration
+        self.source = source
         self.progress = progress
         count = file.bytes
     }
 
-    func run() async throws {
-        if count > Self.total { try fm.removeItem(at: file); count = 0 }
-        if count == Self.total { return }
-        let session = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: nil)
+    static func download(file: URL, total: Int = archiveBytes, configuration: URLSessionConfiguration = .ephemeral,
+                         source: URL = Model.official.source, progress: @escaping ProgressHandler) async throws {
+        for attempt in 0...1 {
+            try Task.checkCancellation()
+            let transfer = Transfer(file: file, total: total, configuration: configuration, source: source, progress: progress)
+            do { try await transfer.run(); return }
+            catch TransferError.invalidRange where attempt == 0 {
+                if fm.fileExists(atPath: file.path) { try fm.removeItem(at: file) }
+            }
+        }
+    }
+
+    private enum TransferError: Error { case invalidRange }
+
+    private func run() async throws {
+        if count > total { try fm.removeItem(at: file); count = 0 }
+        if count == total { return }
+        let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
         defer { session.invalidateAndCancel() }
-        var request = URLRequest(url: Model.official.source)
+        var request = URLRequest(url: source)
         if count > 0 { request.setValue("bytes=\(count)-", forHTTPHeaderField: "Range") }
         let task = session.dataTask(with: request)
         try await withTaskCancellationHandler(operation: {
@@ -143,14 +164,20 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
                     completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
         do {
             guard let http = response as? HTTPURLResponse else { throw Failure.transfer }
-            if http.statusCode == 200 {
+            switch http.statusCode {
+            case 200:
+                guard response.expectedContentLength < 0 || response.expectedContentLength == total else { throw Failure.transfer }
                 try Data().write(to: file)
                 count = 0
-            } else if http.statusCode != 206 || http.value(forHTTPHeaderField: "Content-Range") != "bytes \(count)-\(Self.total - 1)/\(Self.total)" {
-                if http.statusCode == 206 || http.statusCode == 416 { try? fm.removeItem(at: file) }
-                throw Failure.transfer
+            case 206:
+                guard count > 0,
+                      http.value(forHTTPHeaderField: "Content-Range") == "bytes \(count)-\(total - 1)/\(total)",
+                      response.expectedContentLength < 0 || response.expectedContentLength == total - count else {
+                    throw TransferError.invalidRange
+                }
+            case 416: throw TransferError.invalidRange
+            default: throw Failure.transfer
             }
-            guard response.expectedContentLength < 0 || response.expectedContentLength == Self.total - count else { throw Failure.transfer }
             handle = try FileHandle(forWritingTo: file)
             try handle?.seekToEnd()
             completionHandler(.allow)
@@ -159,10 +186,10 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
         do {
-            guard count + data.count <= Self.total, let handle else { throw Failure.transfer }
+            guard count + data.count <= total, let handle else { throw Failure.transfer }
             try handle.write(contentsOf: data)
             count += data.count
-            progress(Double(count) / Double(Self.total))
+            progress(Double(count) / Double(total))
         } catch { self.error = error; dataTask.cancel() }
     }
 
@@ -170,7 +197,7 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         do {
             try handle?.close()
             if let cause = error ?? failure { throw cause }
-            guard count == Self.total else { throw Failure.transfer }
+            guard count == total else { throw Failure.transfer }
             completion?.resume()
         } catch { completion?.resume(throwing: error) }
     }

@@ -28,7 +28,20 @@ for ((i=0; i<300; i++)); do
   state=$(head -c 160 "$docs/state" 2>/dev/null || true)
   if [[ $state != "$previous" ]]; then echo "$state" | tee -a "$base/evidence/stages.log"; previous="$state"; fi
   case "$state" in
-    'PASS frames='*) test -s "$docs/result.mp4"; cp "$docs/result.mp4" "$base/evidence/"; xcrun simctl io "$id" screenshot "$base/evidence/editor.png"; exit 0 ;;
+    'PASS frames='*)
+      test -s "$docs/result.mp4"
+      cp "$docs/result.mp4" "$base/evidence/"
+      xcrun simctl io "$id" screenshot "$base/evidence/editor.png"
+      if [[ ${3:-} == --ui ]]; then
+        xcrun simctl terminate "$id" "$bundle"
+        export CLANG_MODULE_CACHE_PATH="$base/cache" TMPDIR="$base/tmp"
+        xcodebuild test -project ios/UITests/MimosaUI.xcodeproj -scheme MimosaUI \
+          -derivedDataPath "$base/UITests" -destination "platform=iOS Simulator,id=$id" \
+          -parallel-testing-enabled NO -jobs 2 -disableAutomaticPackageResolution \
+          > "$base/evidence/ui.log" 2>&1 || { tail -40 "$base/evidence/ui.log" >&2; exit 1; }
+        grep -q 'Executed 2 tests, with 0 failures' "$base/evidence/ui.log"
+      fi
+      exit 0 ;;
     FAIL*) exit 1 ;;
   esac
   sleep 2

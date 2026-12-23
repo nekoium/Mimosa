@@ -7,7 +7,7 @@ enum Smoke {
     enum Check: String, Error {
         case invalidAccepted, setupFailed, emptyRecognition, invalidTiming, editLost, projectLost
         case missingExport, exportSize, geometry, duration, codec, videoDecode, audioDecode, silent, staleExport
-        case captionMissing, captionUnreadable
+        case captionMissing, captionUnreadable, coverage, failedRecovery, cancelledSetup
     }
 
     // Compare opaque white glyph interiors of the edit against actual decoded pixels.
@@ -93,6 +93,8 @@ enum Smoke {
             try Data(label.utf8).write(to: documents.appendingPathComponent("state"), options: .atomic)
         }
         do {
+            try record("offline transfer: pause, disconnect, 503, 200, 206, 416, length and range mismatch")
+            try await TransferSmoke.run(in: session.root)
             try record("archive rejection")
             let invalid = documents.appendingPathComponent("invalid.tar.bz2")
             try Data("invalid".utf8).write(to: invalid)
@@ -101,6 +103,15 @@ enum Smoke {
                   !fm.fileExists(atPath: session.root.appendingPathComponent(session.model.name + ".import").path) else { throw Check.invalidAccepted }
             try record("model import")
             let archive = documents.appendingPathComponent("model.tar.bz2")
+            try record("cancel setup and remove staging")
+            let setup = Task { await session.setup(archive) }
+            for _ in 0..<400 where session.progress == 0 && !session.ready { try await Task.sleep(nanoseconds: 10_000_000) }
+            guard session.progress > 0, session.job != nil else { throw Check.cancelledSetup }
+            session.job?.cancel()
+            await setup.value
+            guard !session.ready, session.message.isEmpty, archive.bytes > 0,
+                  !fm.fileExists(atPath: session.root.appendingPathComponent(session.model.name + ".import").path) else { throw Check.cancelledSetup }
+            try record("resume setup from local archive")
             await session.setup(archive)
             guard session.ready, archive.bytes > 0 else { throw Check.setupFailed }
             try record("local recognition")
@@ -111,6 +122,13 @@ enum Smoke {
                   !first.text.replacingOccurrences(of: "<asr_text>", with: "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             else { throw Check.emptyRecognition }
             guard first.start.isFinite, first.end.isFinite, first.end > first.start else { throw Check.invalidTiming }
+            let duration = try Movie(source).duration
+            if duration >= 60 {
+                guard let segments = session.project?.segments, segments.count >= Int(duration / 19),
+                      let last = segments.last, last.end >= duration - 1,
+                      zip(segments, segments.dropFirst()).allSatisfy({ pair in pair.0.end <= pair.1.start }) else { throw Check.coverage }
+                try record("long recognition segments=\(segments.count) endSeconds=\(Int(last.end))")
+            }
             try record("edit and reopen")
             let edit = "Hello, Mimosa! 你好"
             session.edit(0, edit)
@@ -119,6 +137,10 @@ enum Smoke {
             guard reopened.project?.segments.first?.text == edit,
                   reopened.project?.segments.first?.original == first.original, reopened.project?.revision == 1,
                   reopened.ready else { throw Check.projectLost }
+            try record("reject unreadable video without losing project")
+            await session.importVideo(invalid)
+            guard !session.message.isEmpty, session.project?.segments.first?.text == edit,
+                  Session().project?.segments.first?.text == edit else { throw Check.failedRecovery }
             try record("export")
             await session.export()
             guard session.message.isEmpty, let file = session.saved else { throw Check.missingExport }
@@ -131,7 +153,7 @@ enum Smoke {
             guard session.saved == nil, session.project?.revision == 2 else { throw Check.staleExport }
             try record("PASS frames=\(decoded.frames) audioSamples=\(decoded.audioSamples) bytes=\(file.bytes)")
         } catch {
-            let reason = (error as? Check)?.rawValue ?? "errorCode=\((error as NSError).code)"
+            let reason = (error as? Check)?.rawValue ?? (error as? TransferSmoke.Check).map { String(describing: $0) } ?? "errorCode=\((error as NSError).code)"
             try? record("FAIL: \(stage) (\(reason))")
         }
     }

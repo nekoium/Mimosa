@@ -1,0 +1,53 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    objectVersion = 56;
+    objects = {
+        A10000000000000000000001 = {
+            isa = PBXProject;
+            buildConfigurationList = A10000000000000000000002;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = en;
+            knownRegions = (en, Base);
+            mainGroup = A10000000000000000000003;
+            productRefGroup = A10000000000000000000004;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (A10000000000000000000005);
+        };
+        A10000000000000000000002 = { isa = XCConfigurationList; buildConfigurations = (A10000000000000000000006); defaultConfigurationName = Debug; };
+        A10000000000000000000003 = { isa = PBXGroup; children = (A10000000000000000000007, A10000000000000000000004); sourceTree = "<group>"; };
+        A10000000000000000000004 = { isa = PBXGroup; children = (A10000000000000000000008); name = Products; sourceTree = "<group>"; };
+        A10000000000000000000005 = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = A10000000000000000000009;
+            buildPhases = (A1000000000000000000000A);
+            buildRules = ();
+            dependencies = ();
+            name = MimosaUI;
+            productName = MimosaUI;
+            productReference = A10000000000000000000008;
+            productType = "com.apple.product-type.bundle.ui-testing";
+        };
+        A10000000000000000000006 = { isa = XCBuildConfiguration; buildSettings = {
+            IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+            SDKROOT = iphoneos;
+            SUPPORTED_PLATFORMS = iphonesimulator;
+            SWIFT_VERSION = 5.0;
+            SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+            TARGETED_DEVICE_FAMILY = 1;
+            CLANG_ENABLE_MODULES = YES;
+        }; name = Debug; };
+        A10000000000000000000007 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorTests.swift; sourceTree = "<group>"; };
+        A10000000000000000000008 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = MimosaUI.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+        A10000000000000000000009 = { isa = XCConfigurationList; buildConfigurations = (A1000000000000000000000B); defaultConfigurationName = Debug; };
+        A1000000000000000000000A = { isa = PBXSourcesBuildPhase; files = (A1000000000000000000000C); buildActionMask = 2147483647; runOnlyForDeploymentPostprocessing = 0; };
+        A1000000000000000000000B = { isa = XCBuildConfiguration; buildSettings = {
+            GENERATE_INFOPLIST_FILE = YES;
+            PRODUCT_BUNDLE_IDENTIFIER = dev.nekoium.mimosa.uitests;
+            PRODUCT_NAME = "$(TARGET_NAME)";
+        }; name = Debug; };
+        A1000000000000000000000C = { isa = PBXBuildFile; fileRef = A10000000000000000000007; };
+    };
+    rootObject = A10000000000000000000001;
+}
