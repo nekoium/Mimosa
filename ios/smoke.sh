@@ -1,0 +1,35 @@
+#!/bin/bash
+# Requires a synthetic spoken MP4 and the official or equivalently repacked model archive.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+[[ -f ${1:?model.tar.bz2} && -f ${2:?synthetic.mp4} ]]
+base="$PWD/.local/ios"
+mkdir -p "$base/evidence"
+bash ios/build.sh smoke >"$base/evidence/build.log" 2>&1
+id=$(xcrun simctl create "Mimosa-smoke-$$" com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-26-5)
+cleanup() {
+  xcrun simctl shutdown "$id" || true
+  xcrun simctl delete "$id"
+}
+trap cleanup EXIT
+xcrun simctl boot "$id"
+xcrun simctl bootstatus "$id" >/dev/null
+bundle=dev.nekoium.mimosa.smoke
+xcrun simctl install "$id" "$base/smoke/Mimosa.app"
+docs=$(xcrun simctl get_app_container "$id" "$bundle" data)/Documents
+mkdir -p "$docs"
+cp "$1" "$docs/model.tar.bz2"
+cp "$2" "$docs/demo.mp4"
+xcrun simctl launch "$id" "$bundle" --synthetic >/dev/null
+previous=''
+for ((i=0; i<300; i++)); do
+  state=$(head -c 80 "$docs/state" 2>/dev/null || true)
+  if [[ $state != "$previous" ]]; then echo "$state"; previous="$state"; fi
+  case "$state" in
+    PASS) cp "$docs/result.mp4" "$base/evidence/"; xcrun simctl io "$id" screenshot "$base/evidence/editor.png"; exit 0 ;;
+    FAIL*) exit 1 ;;
+  esac
+  sleep 2
+done
+echo 'Timed out' >&2
+exit 1
